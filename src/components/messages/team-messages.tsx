@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { ApiError, api } from '@/lib/api';
+import { adaptivePoll } from '@/lib/polling';
 import { fittedJpeg } from '@/lib/images';
 import {
   ALL_TEAMS,
@@ -36,7 +37,6 @@ import { Field, TextInput } from '../ui/fields';
 
 const MAX_LENGTH = 4000;
 const SUBJECT_MAX_LENGTH = 120;
-const POLL_MS = 8000;
 export const TEAM_MESSAGES_CHANGED = 'nbn:team-messages-changed';
 
 /** What went wrong sending, in words. `fittedJpeg` fails with "unreadable" on images the browser can't open. */
@@ -47,34 +47,6 @@ function sendError(err: unknown, fallback: string) {
 
 const chip = (on: boolean) =>
   cx('rounded-full border px-3 py-1 text-sm pointer-coarse:py-2', on ? 'border-navy bg-navy text-cream' : 'border-line-strong bg-white text-ink-soft');
-
-/**
- * Unread team messages for a sidebar badge. Checked on every page change and
- * once a minute while the tab is open.
- */
-export function useTeamUnread(enabled: boolean, pathname: string): number {
-  const [unread, setUnread] = useState(0);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    const check = () =>
-      api
-        .get<{ meta: TeamThreadsMeta }>('/team-messages')
-        .then((body) => !cancelled && setUnread(body.meta.unread))
-        .catch(() => undefined);
-    void check();
-    const timer = setInterval(check, 60_000);
-    window.addEventListener(TEAM_MESSAGES_CHANGED, check);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-      window.removeEventListener(TEAM_MESSAGES_CHANGED, check);
-    };
-  }, [enabled, pathname]);
-
-  return enabled ? unread : 0;
-}
 
 export function TeamSafetyNote({ className }: { className?: string }) {
   return (
@@ -386,8 +358,10 @@ function Thread({ id, base, meta, onActivity }: { id: string; base: string; meta
       const body = await api.get<{ data: TeamThread }>(`/team-messages/${id}`);
       setThread(body.data);
       setError(null);
+      return body.data.messages.at(-1)?.id ?? '';
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'We couldn’t load this conversation.');
+      return null;
     }
   }, [id]);
 
@@ -395,10 +369,8 @@ function Thread({ id, base, meta, onActivity }: { id: string; base: string; meta
     // The first load and the polling both only set state once a request comes back.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh().then(onActivity);
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void refresh();
-    }, POLL_MS);
-    return () => clearInterval(timer);
+    // Quick while messages arrive, slower when it's quiet, paused in a background tab.
+    return adaptivePoll(refresh);
   }, [refresh, onActivity]);
 
   const messages = [...older, ...(thread?.messages ?? [])];

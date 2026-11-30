@@ -1,15 +1,12 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { api } from '@/lib/api';
 import { AgreementReminder } from '../policies/agreement-cards';
 import { sidesOf, useAuth } from '../account/auth-provider';
 import { DashboardShell, type ShellLink } from './dashboard-shell';
-import { MESSAGES_CHANGED } from '../messages/messages';
-import { useAnnouncementsUnseen } from '../messages/announcements';
-import { useTeamUnread } from '../messages/team-messages';
+import { useBadges } from './use-badges';
 import { EmptyState, Spinner } from '../ui';
 
 // The sidebar, in sections. Everyone gets the overview, lessons and account
@@ -46,34 +43,6 @@ const STUDENT_LINKS: ShellLink[] = [...OVERVIEW, ...LESSONS, ...ACCOUNT];
 const MENTOR_LINKS: ShellLink[] = [...OVERVIEW, ...LESSONS, ...MENTORING, ...ACCOUNT];
 
 /**
- * Unread messages for the sidebar badge. Checked on every page change and
- * once a minute while the tab is open.
- */
-function useUnreadMessages(enabled: boolean, pathname: string): number {
-  const [unread, setUnread] = useState(0);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    const check = () =>
-      api
-        .get<{ meta: { unread: number } }>('/messages')
-        .then((body) => !cancelled && setUnread(body.meta.unread))
-        .catch(() => undefined);
-    void check();
-    const timer = setInterval(check, 60_000);
-    window.addEventListener(MESSAGES_CHANGED, check);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-      window.removeEventListener(MESSAGES_CHANGED, check);
-    };
-  }, [enabled, pathname]);
-
-  return enabled ? unread : 0;
-}
-
-/**
  * The signed-in frame for students and mentors. Staff who also mentor or take
  * lessons use it too (with a way back to the staff area); other staff are
  * pointed to the staff area.
@@ -83,9 +52,8 @@ export function MemberShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const sides = user ? sidesOf(user) : { mentor: false, student: false, any: false };
-  const unread = useUnreadMessages(Boolean(user && sides.any), pathname);
-  const teamUnread = useTeamUnread(Boolean(user && sides.mentor), pathname);
-  const unseenAnnouncements = useAnnouncementsUnseen(Boolean(user && sides.any), pathname);
+  // One small request for all the sidebar numbers (see use-badges).
+  const badges = useBadges(user && sides.any ? user.id : null, pathname);
 
   useEffect(() => {
     if (!loading && !user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
@@ -120,11 +88,11 @@ export function MemberShell({ children }: { children: ReactNode }) {
         ...(user.isStaff ? [{ href: '/admin', label: 'Staff area', icon: 'star' as const }] : []),
         ...base.map((link) =>
           link.href === '/dashboard/messages'
-            ? { ...link, badge: unread }
+            ? { ...link, badge: badges.messages }
             : link.href === '/dashboard/team-messages'
-              ? { ...link, badge: teamUnread }
+              ? { ...link, badge: sides.mentor ? badges.team : 0 }
               : link.href === '/dashboard/announcements'
-                ? { ...link, badge: unseenAnnouncements }
+                ? { ...link, badge: badges.announcements }
                 : link,
         ),
       ]}

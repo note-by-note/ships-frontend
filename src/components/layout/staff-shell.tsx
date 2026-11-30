@@ -6,15 +6,14 @@
 // Counts of what's waiting show on the entry they belong to.
 
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { ROLE_LABELS, type Permission, type StaffOverview } from '@/lib/types';
 import { AdminGuard } from './admin-guard';
 import { AgreementReminder } from '../policies/agreement-cards';
 import { sidesOf, useAuth } from '../account/auth-provider';
 import { DashboardShell, PageTabs, type ShellLink } from './dashboard-shell';
-import { useAnnouncementsUnseen } from '../messages/announcements';
-import { useTeamUnread } from '../messages/team-messages';
+import { useBadges } from './use-badges';
 
 type Waiting = NonNullable<StaffOverview['waiting']>;
 
@@ -50,12 +49,18 @@ function StaffFrame({ children }: { children: ReactNode }) {
   const { user, can } = useAuth();
   const pathname = usePathname();
   const [waiting, setWaiting] = useState<Waiting>({ photos: 0, hours: 0, reports: 0, toMatch: 0 });
-  const teamUnread = useTeamUnread(Boolean(user), pathname);
-  const unseenAnnouncements = useAnnouncementsUnseen(Boolean(user), pathname);
+  const badges = useBadges(user?.id ?? null, pathname);
+  const teamUnread = badges.team;
+  const unseenAnnouncements = badges.announcements;
 
-  // Refreshed on every page change, so a badge clears after the work is done.
+  // The "waiting" counts (to match, photos, reports, hours) come from the staff
+  // overview, which adds up a lot. Checked when the page changes, but at most
+  // once a minute, and only while the tab is visible.
+  const lastOverview = useRef(0);
   useEffect(() => {
-    if (!can('stats.view')) return;
+    if (!can('stats.view') || document.visibilityState !== 'visible') return;
+    if (Date.now() - lastOverview.current < 60_000) return;
+    lastOverview.current = Date.now();
     api
       .get<{ data: StaffOverview }>('/staff/overview')
       .then((body) => body.data.waiting && setWaiting(body.data.waiting))

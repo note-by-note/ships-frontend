@@ -13,6 +13,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ApiError, api } from '@/lib/api';
+import { adaptivePoll } from '@/lib/polling';
 import type { ChatMessage, Conversation, ConversationThread } from '@/lib/types';
 import { Avatar } from '../ui/avatar';
 import { Alert, Button, Spinner, cx } from '../ui';
@@ -22,7 +23,6 @@ import { useAuth } from '../account/auth-provider';
 
 const MAX_LENGTH = 2000;
 export const MESSAGES_CHANGED = 'nbn:messages-changed';
-const POLL_MS = 8000;
 const LIST_CLOSED_KEY = 'nbn.chatListClosed';
 
 function savedListOpen(): boolean {
@@ -223,8 +223,10 @@ function Thread({ pairingId, onActivity }: { pairingId: string; onActivity: () =
       const body = await api.get<{ data: ConversationThread }>(`/messages/${pairingId}`);
       setThread(body.data);
       setError(null);
+      return body.data.messages.at(-1)?.id ?? '';
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'We couldn’t load this conversation.');
+      return null;
     }
   }, [pairingId]);
 
@@ -232,10 +234,8 @@ function Thread({ pairingId, onActivity }: { pairingId: string; onActivity: () =
     // The first load and the polling both only set state once a request comes back.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh().then(onActivity);
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void refresh();
-    }, POLL_MS);
-    return () => clearInterval(timer);
+    // Quick while messages arrive, slower when it's quiet, paused in a background tab.
+    return adaptivePoll(refresh);
   }, [refresh, onActivity]);
 
   const messages = [...older, ...(thread?.messages ?? [])];

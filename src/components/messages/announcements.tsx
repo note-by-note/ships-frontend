@@ -94,34 +94,6 @@ export function useAnnouncements() {
   return { feed, meta, error, reload };
 }
 
-/**
- * New announcements for a sidebar badge. Checked on every page change and
- * every few minutes while the tab is open.
- */
-export function useAnnouncementsUnseen(enabled: boolean, pathname: string): number {
-  const [unseen, setUnseen] = useState(0);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    const check = () =>
-      api
-        .get<{ meta: AnnouncementFeedMeta }>('/announcements')
-        .then((body) => !cancelled && setUnseen(body.meta.unseen))
-        .catch(() => undefined);
-    void check();
-    const timer = setInterval(check, 5 * 60_000);
-    window.addEventListener(ANNOUNCEMENTS_CHANGED, check);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-      window.removeEventListener(ANNOUNCEMENTS_CHANGED, check);
-    };
-  }, [enabled, pathname]);
-
-  return enabled ? unseen : 0;
-}
-
 // --- Showing them -------------------------------------------------------------------------
 
 /** Text with any web addresses in it made into links. */
