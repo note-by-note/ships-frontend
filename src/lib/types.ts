@@ -380,10 +380,12 @@ export interface TestAccount {
   id: string;
   name: string;
   email: string;
-  role: 'student' | 'mentor';
+  role: 'student' | 'mentor' | 'parent';
   alsoStudent: boolean;
   mentorProfile: { id: string; name: string; slug: string } | null;
   applicationCount: number;
+  /** For a parent, the children they follow; for a student, the parents following them. */
+  linked: { id: string; name: string }[];
   /** Received, for a mentor; sent, for a student. */
   matchRequestCount: number;
   requestsSent: number;
