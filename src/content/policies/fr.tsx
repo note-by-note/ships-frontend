@@ -422,7 +422,14 @@ export const fr: PolicySet = {
               </li>
               <li>
                 <strong>Cours&nbsp;:</strong> les demandes, les horaires de cours convenus, les avis «&nbsp;je ne peux pas
-                venir&nbsp;», les notes de cours, les listes d’exercices et les liens d’appel vidéo.
+                venir&nbsp;», si chaque cours a eu lieu, les notes de cours, les commentaires du mentor, les listes d’exercices, les devoirs et les liens
+                d’appel vidéo.
+              </li>
+              <li>
+                <strong>Synchronisation du calendrier&nbsp;:</strong> si vous l’activez, une adresse de calendrier privée pour votre compte.
+              </li>
+              <li>
+                <strong>Comptes parents et tuteurs&nbsp;:</strong> les élèves que suit un compte parent ou tuteur, la façon dont il a été relié et les codes d’invitation (conservés sous une forme brouillée).
               </li>
               <li>
                 <strong>Messages et fichiers</strong> échangés entre un mentor et son élève.
@@ -483,6 +490,9 @@ export const fr: PolicySet = {
               aussi le nom et le courriel du compte qui a fait la demande.
             </li>
             <li>
+              <strong>Les parents et tuteurs qui suivent un élève.</strong> Un compte parent ou tuteur relié à un élève voit ses horaires de cours et ses prochains cours, si quelqu’un ne peut pas venir à un cours (pas la raison), sa présence, ses devoirs, le consentement et l’état de sa candidature. Il voit aussi les notes de cours et les commentaires que le mentor choisit de partager avec les parents. Il ne voit pas les messages, les liens d’appel vidéo ni les coordonnées du mentor. Un compte parent n’est relié que par le lien de consentement envoyé au parent ou au tuteur, ou par un code d’invitation créé par l’élève. L’élève reçoit un courriel lorsqu’un compte est relié et peut voir tous les comptes reliés dans ses paramètres.
+            </li>
+            <li>
               <strong>Les personnes d’une conversation d’équipe.</strong> Les messages d’équipe, y compris les images, peuvent
               être lus par toutes les personnes des équipes de cette conversation et par celles qui y participent en leur propre
               nom. Une équipe ajoutée peut lire tout ce qui a déjà été dit. Les élèves ne participent jamais à ces conversations.
@@ -536,6 +546,9 @@ export const fr: PolicySet = {
             <li>
               <strong>Les services d’appel vidéo</strong> que vous choisissez pour les cours, comme Zoom ou Google Meet,
               ont leur propre politique de confidentialité.
+            </li>
+            <li>
+              <strong>Les applications de calendrier</strong> auxquelles vous vous abonnez, comme Google Calendar, Outlook ou Apple Calendar, reçoivent vos horaires de cours, des prénoms et les dates importantes depuis votre adresse de calendrier privée, et ont leur propre politique de confidentialité.
             </li>
           </ul>
         ),
@@ -592,6 +605,12 @@ export const fr: PolicySet = {
               Choisissez les courriels que vous recevez dans les{' '}
               <Link href="/dashboard/settings">paramètres de votre compte</Link>.
             </li>
+            <li>
+              Voyez quels parents ou tuteurs suivent vos cours, et invitez-en un, dans les <Link href="/dashboard/settings">paramètres de votre compte</Link>. Les élèves de 18&nbsp;ans et plus peuvent y retirer un compte parent&nbsp;; les plus jeunes peuvent nous le demander.
+            </li>
+            <li>
+              Arrêtez la synchronisation du calendrier en créant une nouvelle adresse de calendrier sur la page Calendrier. L’ancienne cesse de fonctionner.
+            </li>
             <li>Un parent ou un tuteur peut retirer son consentement pour son enfant à tout moment en nous contactant.</li>
           </ul>
         ),
@@ -603,7 +622,7 @@ export const fr: PolicySet = {
           <p>
             Beaucoup de nos élèves ont moins de 18&nbsp;ans. Un parent ou un tuteur donne son{' '}
             <Link href={to('/parent-consent')}>consentement</Link> avant le début des cours, et peut demander à voir ou à
-            supprimer les informations de son enfant. Si vous avez moins de 13&nbsp;ans, demandez à un parent ou à un
+            supprimer les informations de son enfant. Un parent ou un tuteur peut aussi suivre les horaires de cours, la présence et les devoirs de son enfant avec un compte parent, relié par le lien de consentement ou par un code d’invitation de son enfant. Si vous avez moins de 13&nbsp;ans, demandez à un parent ou à un
             tuteur de créer votre compte avec vous.
           </p>
         ),

@@ -125,6 +125,10 @@ export interface ConsentFormText {
   opening: string;
   givenTitle: string;
   givenBody: (guardianName: string, student: string, date: string) => string;
+  /** After consent: an invitation to follow the child's lessons with a parent account. */
+  followTitle: (student: string) => string;
+  followBody: string;
+  followButton: string;
   /** Used when the link has no first name. */
   yourChild: string;
   formTitle: (student: string) => string;
@@ -162,6 +166,9 @@ export const CONSENT_FORM: Record<PolicyLanguage, ConsentFormText> = {
     givenTitle: 'Consent given',
     givenBody: (guardian, student, date) =>
       `${guardian ? `${guardian} gave` : 'A parent or guardian gave'} consent for ${student}${date ? ` on ${date}` : ''}. Thank you.`,
+    followTitle: (student) => `Follow ${student}’s lessons`,
+    followBody: 'Create a free parent account to see lesson times, attendance and homework. You won’t see their messages.',
+    followButton: 'Create a parent account',
     yourChild: 'your child',
     formTitle: (student) => `Give consent for ${student}`,
     formIntro: 'Please check your details, tick each box and type your name. We keep a record of what you agreed to and when.',
@@ -192,6 +199,10 @@ export const CONSENT_FORM: Record<PolicyLanguage, ConsentFormText> = {
     givenTitle: 'Consentimiento dado',
     givenBody: (guardian, student, date) =>
       `${guardian || 'Un padre, madre o tutor'} dio su consentimiento para ${student}${date ? ` el ${date}` : ''}. Gracias.`,
+    followTitle: (student) => `Siga las clases de ${student}`,
+    followBody:
+      'Cree una cuenta gratuita de padre, madre o tutor para ver los horarios de las clases, la asistencia y las tareas. No verá sus mensajes.',
+    followButton: 'Crear una cuenta de padre o tutor',
     yourChild: 'su hijo o hija',
     formTitle: (student) => `Dar consentimiento para ${student}`,
     formIntro: 'Revise sus datos, marque cada casilla y escriba su nombre. Guardamos un registro de lo que aceptó y cuándo.',
@@ -223,6 +234,9 @@ export const CONSENT_FORM: Record<PolicyLanguage, ConsentFormText> = {
     givenTitle: 'Consentement donné',
     givenBody: (guardian, student, date) =>
       `${guardian || 'Un parent ou un tuteur'} a donné son consentement pour ${student}${date ? ` le ${date}` : ''}. Merci.`,
+    followTitle: (student) => `Suivre les cours ${deFr(student)}`,
+    followBody: 'Créez un compte parent gratuit pour voir les horaires des cours, la présence et les devoirs. Vous ne verrez pas ses messages.',
+    followButton: 'Créer un compte parent',
     yourChild: 'votre enfant',
     formTitle: (student) => `Donner votre consentement pour ${student}`,
     formIntro:
@@ -255,6 +269,9 @@ export const CONSENT_FORM: Record<PolicyLanguage, ConsentFormText> = {
     givenTitle: '已给予同意',
     givenBody: (guardian, student, date) =>
       `${guardian || '一位家长或监护人'}${date ? `已于${date}` : '已'}同意${student}参加课程。谢谢！`,
+    followTitle: (student) => `关注${student}的课程`,
+    followBody: '创建一个免费的家长账户，即可查看上课时间、出勤和作业情况。您看不到孩子的消息。',
+    followButton: '创建家长账户',
     yourChild: '孩子',
     formTitle: (student) => `同意${student}参加课程`,
     formIntro: '请核对您的信息，勾选每一项并输入您的姓名。我们会记录您同意的内容和时间。',

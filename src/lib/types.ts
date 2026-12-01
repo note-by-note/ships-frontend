@@ -209,7 +209,7 @@ export interface ApplicationListing {
 }
 
 export type StaffRole = 'admin' | 'tech' | 'outreach' | 'marketing';
-export type UserRole = 'student' | 'mentor' | StaffRole;
+export type UserRole = 'student' | 'mentor' | 'parent' | StaffRole;
 
 /** Mirrors `ships-api/src/util/permissions.ts`. */
 export type Permission =
@@ -233,6 +233,7 @@ export const STAFF_ROLES: StaffRole[] = ['admin', 'tech', 'outreach', 'marketing
 export const ROLE_LABELS: Record<UserRole, string> = {
   student: 'Student',
   mentor: 'Mentor',
+  parent: 'Parent or guardian',
   admin: 'Admin',
   tech: 'Tech',
   outreach: 'Outreach',
@@ -661,6 +662,10 @@ export interface LessonNote {
   date: string;
   summary: string;
   practice: { id: string; text: string; done: boolean }[];
+  /** How it went, written for the family. */
+  feedback: string;
+  /** Whether the student's linked parents can see this note. */
+  shareWithParents: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -726,6 +731,8 @@ export interface AbsenceNotice {
   id: string;
   date: string;
   reporterSide: 'mentor' | 'student';
+  /** Sent by the student's parent or guardian on their behalf. */
+  byParent?: boolean;
   message: string;
   acknowledgedAt: string | null;
   createdAt?: string;
@@ -757,6 +764,63 @@ export interface Pairing {
 }
 
 export type AttendanceStatus = 'held' | 'student_missed' | 'mentor_missed' | 'cancelled';
+
+export interface Homework {
+  id: string;
+  title: string;
+  details: string;
+  /** YYYY-MM-DD, or null. */
+  dueDate: string | null;
+  status: 'assigned' | 'done';
+  doneAt: string | null;
+  createdAt: string;
+}
+
+/** `GET /parent/children`: one linked child, as their parent sees them. */
+export interface ParentChild {
+  id: string;
+  name: string;
+  firstName: string;
+  isTest: boolean;
+  consent: { state: 'not_needed' | 'needed' | 'given'; givenAt: string | null; guardianName: string | null };
+  application: { status: ApplicationStatus; submittedAt: string | null } | null;
+  waitingForMentor: boolean;
+  lessons: {
+    id: string;
+    instrument: string;
+    mentorName: string | null;
+    /** The mentor's public page, if it's published. */
+    mentorSlug: string | null;
+    weekly: { day: Weekday; start: string; durationMinutes: number; timeZone: string } | null;
+    timeBeingArranged: boolean;
+    /** The last few lessons, newest first. */
+    recent: { date: string; startsAt: string; status: AttendanceStatus | null }[];
+    homeworkLast30Days: { due: number; onTime: number };
+    /** The mentor's latest notes shared with parents, newest first. */
+    notes: { id: string; date: string; summary: string; feedback: string; practice: { text: string; done: boolean }[] }[];
+    upcoming: {
+      date: string;
+      startsAt: string;
+      endsAt: string;
+      cancelledBy: string | null;
+      childCantMake: boolean;
+      /** This parent's own "can't make it" notice, which they can take back. */
+      myNoticeId: string | null;
+    }[];
+    attendance: AttendanceCounts;
+    homework: Homework[];
+  }[];
+  importantDates: { id: string; title: string; date: string; endDate: string | null; time: string }[];
+}
+
+/** `GET /me/parents`: the parent accounts following a student. */
+export interface LinkedParent {
+  id: string;
+  name: string;
+  email: string;
+  via: 'consent' | 'invite';
+  linkedAt: string;
+}
 
 export interface AttendanceCounts {
   held: number;

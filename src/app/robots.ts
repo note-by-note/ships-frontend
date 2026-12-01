@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin', '/dashboard', '/applications', '/*?t='],
+      disallow: ['/admin', '/dashboard', '/parent', '/applications', '/*?t='],
     },
     sitemap: `${SITE.url}/sitemap.xml`,
   };

@@ -160,8 +160,8 @@ export function LessonNotes({ pairing }: { pairing: Pairing }) {
           <h3 className="font-display text-lg font-bold text-navy">Lesson notes and practice</h3>
           <p className="text-sm text-ink-soft">
             {isMentor
-              ? 'After each lesson, jot down what you covered and what to practise. Your student ticks things off.'
-              : 'What you covered, and what to practise this week. Tick things off as you go.'}
+              ? 'After each lesson, jot down what you covered, what to practise, and how it went. Your student ticks things off. Parents who follow these lessons see the notes you share with them.'
+              : 'What you covered, what to practise this week, and your mentor’s feedback. Tick things off as you go.'}
           </p>
         </div>
         {isMentor && !writing ? (
@@ -203,6 +203,12 @@ export function LessonNotes({ pairing }: { pairing: Pairing }) {
                   ) : null}
                 </div>
                 {note.summary ? <p className="mt-2 text-sm whitespace-pre-line text-ink">{note.summary}</p> : null}
+                {note.feedback ? (
+                  <div className="mt-3 rounded-lg bg-gold/15 px-3 py-2">
+                    <p className="text-xs font-semibold tracking-wide text-navy/60 uppercase">How it went</p>
+                    <p className="text-sm whitespace-pre-line text-navy">{note.feedback}</p>
+                  </div>
+                ) : null}
                 {note.practice.length ? (
                   <ul className="mt-3 flex flex-col gap-1.5">
                     {note.practice.map((item) => (
@@ -221,8 +227,15 @@ export function LessonNotes({ pairing }: { pairing: Pairing }) {
                     ))}
                   </ul>
                 ) : null}
+                <p className="mt-3 text-xs text-ink-faint">
+                  {note.shareWithParents
+                    ? isMentor
+                      ? 'Parents who follow these lessons can see this note.'
+                      : 'If your parents follow your lessons, they can see this note.'
+                    : 'Not shared with parents.'}
+                </p>
                 {isMentor ? (
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-2 flex gap-2">
                     <Button size="sm" variant="ghost" onClick={() => setWriting(note)}>
                       Edit
                     </Button>
@@ -258,6 +271,8 @@ function NoteForm({
 }) {
   const [date, setDate] = useState(note?.date ?? todayIso());
   const [summary, setSummary] = useState(note?.summary ?? '');
+  const [feedback, setFeedback] = useState(note?.feedback ?? '');
+  const [shareWithParents, setShareWithParents] = useState(note?.shareWithParents ?? true);
   const [items, setItems] = useState<{ text: string; done: boolean }[]>(
     note?.practice.length ? note.practice.map(({ text, done }) => ({ text, done })) : [{ text: '', done: false }],
   );
@@ -267,11 +282,11 @@ function NoteForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
     const practice = items.filter((item) => item.text.trim()).map((item) => ({ ...item, text: item.text.trim() }));
-    if (!summary.trim() && !practice.length) return setError('Write a note or add something to practise.');
+    if (!summary.trim() && !practice.length && !feedback.trim()) return setError('Write a note, some feedback, or something to practise.');
     setBusy(true);
     setError(null);
     try {
-      const body = { date, summary: summary.trim(), practice };
+      const body = { date, summary: summary.trim(), practice, feedback: feedback.trim(), shareWithParents };
       if (note) await api.patch(`/lessons/${pairingId}/notes/${note.id}`, body);
       else await api.post(`/lessons/${pairingId}/notes`, body);
       onSaved();
@@ -332,6 +347,30 @@ function NoteForm({
           </button>
         ) : null}
       </fieldset>
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+        How it went (feedback for the family, optional)
+        <TextArea
+          rows={2}
+          maxLength={1000}
+          value={feedback}
+          placeholder="e.g. Ava was focused today and her rhythm is getting steadier. Short daily practice will help most."
+          onChange={(event) => setFeedback(event.target.value)}
+        />
+      </label>
+      <label className="flex items-start gap-2.5 text-sm text-ink">
+        <input
+          type="checkbox"
+          checked={shareWithParents}
+          onChange={(event) => setShareWithParents(event.target.checked)}
+          className="mt-0.5 size-4 accent-navy"
+        />
+        <span>
+          Parents can see this note
+          <span className="block text-xs text-ink-soft">
+            The student always sees the whole note. Untick to keep it between you and your student.
+          </span>
+        </span>
+      </label>
       {error ? <p className="text-sm text-danger">{error}</p> : null}
       <div className="flex gap-2">
         <Button type="submit" disabled={busy}>

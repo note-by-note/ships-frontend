@@ -383,8 +383,14 @@ export const en: PolicySet = {
                 and a photo if they add one.
               </li>
               <li>
-                <strong>Lessons:</strong> requests, agreed lesson times, “can’t make it” notices, lesson notes, practice
-                checklists and video call links.
+                <strong>Lessons:</strong> requests, agreed lesson times, “can’t make it” notices, whether each lesson
+                happened, lesson notes, mentor feedback, practice checklists, homework and video call links.
+              </li>
+              <li>
+                <strong>Calendar sync:</strong> if you turn it on, a private calendar address for your account.
+              </li>
+              <li>
+                <strong>Parent and guardian accounts:</strong> which students a parent or guardian account follows, how it was connected, and invite codes (stored scrambled).
               </li>
               <li>
                 <strong>Messages and files</strong> shared between a mentor and their student.
@@ -445,6 +451,9 @@ export const en: PolicySet = {
               account that asked.
             </li>
             <li>
+              <strong>Parents and guardians who follow a student.</strong> A parent or guardian account connected to a student sees their lesson times and upcoming lessons, whether someone can’t make a lesson (not why), attendance, homework, consent and where their application stands. It also sees the lesson notes and feedback the mentor chooses to share with parents. It doesn’t see messages, video call links or the mentor’s contact details. A parent account is only connected through the consent link emailed to the parent or guardian, or an invite code the student makes. The student is emailed when one connects and can see every connected parent in their settings.
+            </li>
+            <li>
               <strong>People in a team conversation.</strong> Team messages, including images, can be read by everyone on the
               teams in that conversation and anyone in it by name. A team that’s added can read everything said so far. Students
               are never in these conversations.
@@ -494,6 +503,9 @@ export const en: PolicySet = {
             <li>
               <strong>Video call services</strong> you choose for lessons, such as Zoom or Google Meet, have their own privacy
               policies.
+            </li>
+            <li>
+              <strong>Calendar apps</strong> you subscribe with, such as Google Calendar, Outlook or Apple Calendar, receive your lesson times, first names and important dates from your private calendar address, and have their own privacy policies.
             </li>
           </ul>
         ),
@@ -546,6 +558,12 @@ export const en: PolicySet = {
             <li>
               Choose which emails you get in your <Link href="/dashboard/settings">account settings</Link>.
             </li>
+            <li>
+              See which parents or guardians follow your lessons, and invite one, in your <Link href="/dashboard/settings">account settings</Link>. Students 18 and over can remove a parent account there; younger students can ask us.
+            </li>
+            <li>
+              Stop calendar sync by making a new calendar address on the Calendar page. The old one stops working.
+            </li>
             <li>A parent or guardian can withdraw consent for their child at any time by contacting us.</li>
           </ul>
         ),
@@ -556,7 +574,7 @@ export const en: PolicySet = {
         body: (
           <p>
             Many of our students are under 18. A parent or guardian gives <Link href="/parent-consent">consent</Link> before
-            lessons start, and can ask to see or delete their child’s information. If you’re under 13, please ask a parent or
+            lessons start, and can ask to see or delete their child’s information. A parent or guardian can also follow their child’s lesson times, attendance and homework with a parent account, connected through the consent link or an invite code from their child. If you’re under 13, please ask a parent or
             guardian to set up your account with you.
           </p>
         ),

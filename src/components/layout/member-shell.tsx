@@ -57,10 +57,13 @@ export function MemberShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loading && !user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    // Parent accounts have their own dashboard.
+    if (!loading && user?.role === 'parent') router.replace('/parent');
   }, [loading, user, router, pathname]);
 
   if (loading) return <Spinner label="Loading your dashboard" />;
   if (!user) return <Spinner label="Redirecting to sign in" />;
+  if (user.role === 'parent') return <Spinner label="Opening your parent dashboard" />;
 
   if (user.isStaff && !sides.any) {
     return (

@@ -13,7 +13,7 @@ import { useAuth } from '../account/auth-provider';
 import { Alert, Button, cx } from '../ui';
 import { Field, TextArea } from '../ui/fields';
 
-export type ReportKind = 'mentor' | 'pairing' | 'resource' | 'team-thread' | 'general';
+export type ReportKind = 'mentor' | 'pairing' | 'resource' | 'team-thread' | 'child' | 'general';
 
 const CATEGORIES: { value: string; label: string }[] = [
   { value: 'safety', label: 'I’m worried about someone’s safety' },

@@ -6,6 +6,7 @@
 // link is the key. Without one, the page explains how to get it. The words
 // follow the page's language; the answers sent are the same in every language.
 
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { CONSENT_FORM, type ConsentFormText } from '@/content/policies/forms';
@@ -70,6 +71,16 @@ export function ParentConsentForm({ lang = 'en' }: { lang?: PolicyLanguage }) {
         <p className="mt-2 leading-relaxed text-navy/80">
           {t.givenBody(link.guardianName, link.studentFirstName || t.yourChild, formatDate(link.givenAt, lang))}
         </p>
+        <div className="mt-6 rounded-xl bg-white/70 p-5">
+          <h3 className="font-display text-lg font-bold">{t.followTitle(link.studentFirstName || t.yourChild)}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-navy/80">{t.followBody}</p>
+          <Link
+            href={`/parent/link?t=${encodeURIComponent(token)}`}
+            className="mt-4 inline-flex rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-cream hover:bg-navy/90"
+          >
+            {t.followButton}
+          </Link>
+        </div>
       </section>
     );
   }

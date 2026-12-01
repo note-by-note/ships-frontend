@@ -19,6 +19,11 @@ const MEMBER_LINKS = [
   { href: '/dashboard/settings', label: 'Settings' },
 ];
 
+const PARENT_LINKS = [
+  { href: '/parent', label: 'My children' },
+  { href: '/parent/link', label: 'Add a child' },
+];
+
 const STAFF_LINKS = [
   { href: '/admin', label: 'Staff area' },
   { href: '/admin/applications', label: 'Applications' },
@@ -47,7 +52,9 @@ export function SiteHeader() {
         sidesOf(user).any
         ? [...STAFF_LINKS, { href: '/dashboard', label: 'My lessons & mentoring' }]
         : STAFF_LINKS
-      : MEMBER_LINKS
+      : user.role === 'parent'
+        ? PARENT_LINKS
+        : MEMBER_LINKS
     : [];
   const exploreLinks = [FRONT_PAGE, ...NAV_LINKS.filter((link) => !SIGNED_IN_KEEP.includes(link.href)), { href: '/faq', label: 'FAQ' }];
   const barLinks = user

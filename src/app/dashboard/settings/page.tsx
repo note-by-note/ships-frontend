@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { sidesOf, useAuth } from '@/components/account/auth-provider';
 import { DashboardHeading, Panel } from '@/components/layout/dashboard-shell';
+import { ParentsPanel } from '@/components/dashboard/parents-panel';
 import { Alert, Spinner } from '@/components/ui';
 import { ApiError, api } from '@/lib/api';
 
@@ -47,7 +48,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <DashboardHeading title="Settings" description="Choose which emails you get from Note by Note." />
+      <DashboardHeading title="Settings" description="Your emails from Note by Note, and the parents or guardians who follow your lessons." />
       {error ? <div className="mb-4"><Alert>{error}</Alert></div> : null}
       {!settings && !error ? <Spinner /> : null}
 
@@ -81,6 +82,12 @@ export default function SettingsPage() {
             </p>
           ) : null}
         </Panel>
+      ) : null}
+
+      {sides?.student ? (
+        <div className="mt-6">
+          <ParentsPanel />
+        </div>
       ) : null}
     </>
   );

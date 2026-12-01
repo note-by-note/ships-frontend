@@ -50,6 +50,7 @@ export const FOOTER_LINKS = [
       { href: APPLY_LINKS.student, label: 'Apply for lessons' },
       { href: '/how-it-works', label: 'How it works' },
       { href: '/instruments', label: 'Instruments' },
+      { href: '/register?as=parent', label: 'Parent accounts' },
       { href: '/faq', label: 'FAQ' },
     ],
   },
@@ -90,7 +91,7 @@ export const POLICIES = [
 export const POLICIES_UPDATED: Record<PolicyKey, string> = {
   conduct: '2026-10-29',
   terms: '2026-10-29',
-  privacy: '2026-11-01',
+  privacy: '2026-11-30',
   consent: '2026-10-29',
 };
 

@@ -40,7 +40,7 @@ const STEPS: { app: string; steps: string[] }[] = [
   },
 ];
 
-export function CalendarSync() {
+export function CalendarSync({ intro }: { intro?: string } = {}) {
   const [token, setToken] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,9 +79,10 @@ export function CalendarSync() {
         Sync with your calendar app
       </h2>
       <p className="mt-1 max-w-2xl text-sm text-ink-soft">
-        See your lessons and important dates in Google Calendar, Outlook, Apple Calendar or Notion Calendar. New lessons,
-        time changes and cancellations show up there by themselves. Calendar apps check for changes every few hours, so
-        it can take a while.
+        {intro ??
+          'See your lessons and important dates in Google Calendar, Outlook, Apple Calendar or Notion Calendar.'}{' '}
+        New lessons, time changes and cancellations show up there by themselves. Calendar apps check for changes every few
+        hours, so it can take a while.
       </p>
 
       {error ? <div className="mt-3"><Alert>{error}</Alert></div> : null}

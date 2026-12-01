@@ -20,6 +20,7 @@ import { ROLE_LABELS, STAFF_ROLES, type DirectoryUser, type Paged, type UserRole
 const ROLE_HELP: Record<UserRole, string> = {
   student: 'Applies for lessons.',
   mentor: 'Teaches; can be linked to a mentor profile.',
+  parent: 'Follows linked children’s lessons, read-only.',
   admin: 'Everything, including roles.',
   tech: 'Mentors, accounts, forms, applications, test mode.',
   outreach: 'Reviews applications; reads mentor profiles; approves hours; posts announcements.',

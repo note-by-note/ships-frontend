@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { DashboardHeading, Panel } from '@/components/layout/dashboard-shell';
 import { ParentConsentCard } from '@/components/policies/agreement-cards';
 import { LessonNotes, MeetingLink } from '@/components/dashboard/lesson-notes';
+import { HomeworkPanel } from '@/components/dashboard/homework-panel';
 import { ReportConcernButton } from '@/components/policies/report-concern';
 import { Icon } from '@/components/public/marketing';
 import { Alert, Badge, Button, EmptyState, Spinner, cx } from '@/components/ui';
@@ -223,6 +224,8 @@ function PairingCard({ pairing, rules, onChange }: { pairing: Pairing; rules: Le
           <ReportConcernButton kind="pairing" targetId={pairing.id} about={`Lessons with ${first}`} className="self-start" />
         </div>
       </div>
+
+      <HomeworkPanel pairing={pairing} />
 
       <LessonNotes pairing={pairing} />
     </Panel>
@@ -510,11 +513,17 @@ function Absences({
         <ul className="flex flex-col gap-3">
           {pairing.absences.map((absence) => {
             const mine = absence.reporterSide === pairing.side;
+            // A parent sent it for the student: the student can't take it back themselves.
+            const fromParent = Boolean(absence.byParent);
             return (
               <li key={absence.id} className={`rounded-xl p-4 ${mine ? 'bg-paper' : 'bg-coral/15'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-navy">
-                    {mine ? 'You' : pairing.side === 'mentor' ? 'Your student' : 'Your mentor'} can’t make {formatDate(absence.date)}
+                    {fromParent && mine
+                      ? `Your parent said you can’t make ${formatDate(absence.date)}`
+                      : `${mine ? 'You' : pairing.side === 'mentor' ? 'Your student' : 'Your mentor'} can’t make ${formatDate(absence.date)}${
+                          fromParent ? ' (from their parent)' : ''
+                        }`}
                   </p>
                   {absence.acknowledgedAt ? <Badge tone="ok">Seen</Badge> : mine ? <Badge>Not seen yet</Badge> : <Badge tone="warn">New</Badge>}
                 </div>
@@ -525,10 +534,13 @@ function Absences({
                       Mark as seen
                     </Button>
                   ) : null}
-                  {mine ? (
+                  {mine && !fromParent ? (
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => run(() => api.post(`/lessons/${pairing.id}/absences/${absence.id}/withdraw`))}>
                       I can make it after all
                     </Button>
+                  ) : null}
+                  {mine && fromParent ? (
+                    <span className="self-center text-xs text-ink-soft">If you can make it after all, ask your parent to take it back.</span>
                   ) : null}
                 </div>
               </li>

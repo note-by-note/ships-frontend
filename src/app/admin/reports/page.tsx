@@ -15,7 +15,7 @@ import { ApiError, api } from '@/lib/api';
 
 interface ConcernReport {
   id: string;
-  kind: 'mentor' | 'pairing' | 'resource' | 'team-thread' | 'general';
+  kind: 'mentor' | 'pairing' | 'resource' | 'team-thread' | 'child' | 'general';
   about: string;
   category: string;
   details: string;

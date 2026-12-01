@@ -28,7 +28,7 @@ interface AuthValue {
     name: string;
     email: string;
     password: string;
-    role?: 'student' | 'mentor';
+    role?: 'student' | 'mentor' | 'parent';
     /** Ticked the Terms, Code of Conduct and Privacy box on the sign-up form. */
     acceptAgreements?: boolean;
   }): Promise<AccountUser>;
@@ -58,8 +58,9 @@ export function sidesOf(user: Pick<AccountUser, 'role' | 'mentorProfile' | 'also
 }
 
 /** Where someone's home is once signed in: the staff area for staff, the dashboard for everyone else. */
-export function accountHome(user: Pick<AccountUser, 'isStaff'>): string {
-  return user.isStaff ? '/admin' : '/dashboard';
+export function accountHome(user: Pick<AccountUser, 'isStaff' | 'role'>): string {
+  if (user.isStaff) return '/admin';
+  return user.role === 'parent' ? '/parent' : '/dashboard';
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

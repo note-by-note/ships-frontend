@@ -405,8 +405,14 @@ export const es: PolicySet = {
                 horarios libres de cada semana y una foto si añaden una.
               </li>
               <li>
-                <strong>Clases:</strong> solicitudes, horarios de clase acordados, avisos de “no puedo ir”, notas de
-                clase, listas de práctica y enlaces de videollamada.
+                <strong>Clases:</strong> solicitudes, horarios de clase acordados, avisos de “no puedo ir”, si cada clase se
+                dio, notas de clase, comentarios del mentor, listas de práctica, tareas y enlaces de videollamada.
+              </li>
+              <li>
+                <strong>Sincronización de calendario:</strong> si la activas, una dirección de calendario privada para tu cuenta.
+              </li>
+              <li>
+                <strong>Cuentas de padres y tutores:</strong> qué estudiantes sigue una cuenta de padre, madre o tutor, cómo se conectó y los códigos de invitación (guardados codificados).
               </li>
               <li>
                 <strong>Mensajes y archivos</strong> compartidos entre un mentor y su estudiante.
@@ -466,6 +472,9 @@ export const es: PolicySet = {
               de la cuenta que hizo la solicitud.
             </li>
             <li>
+              <strong>Los padres, madres y tutores que siguen a un estudiante.</strong> Una cuenta de padre, madre o tutor conectada a un estudiante ve sus horarios de clase y sus próximas clases, si alguien no puede ir a una clase (no el motivo), la asistencia, las tareas, el consentimiento y el estado de su solicitud. También ve las notas de clase y los comentarios que el mentor decide compartir con los padres. No ve los mensajes, los enlaces de videollamada ni los datos de contacto del mentor. Una cuenta de padre solo se conecta con el enlace de consentimiento que se envía al padre, madre o tutor, o con un código de invitación que crea el estudiante. El estudiante recibe un correo cuando se conecta una y puede ver todas las cuentas conectadas en su configuración.
+            </li>
+            <li>
               <strong>Las personas de una conversación de equipo.</strong> Los mensajes de equipo, incluidas las imágenes, los
               pueden leer todas las personas de los equipos de esa conversación y quienes participan en ella a título personal.
               Un equipo que se añade puede leer todo lo dicho hasta entonces. Los estudiantes nunca participan en estas
@@ -518,6 +527,9 @@ export const es: PolicySet = {
             <li>
               <strong>Los servicios de videollamada</strong> que eliges para las clases, como Zoom o Google Meet, tienen
               sus propias políticas de privacidad.
+            </li>
+            <li>
+              <strong>Las aplicaciones de calendario</strong> con las que te suscribes, como Google Calendar, Outlook o Apple Calendar, reciben tus horarios de clase, nombres de pila y fechas importantes desde tu dirección de calendario privada, y tienen sus propias políticas de privacidad.
             </li>
           </ul>
         ),
@@ -572,6 +584,12 @@ export const es: PolicySet = {
             <li>
               Elige qué correos recibes en la <Link href="/dashboard/settings">configuración de tu cuenta</Link>.
             </li>
+            <li>
+              Mira qué padres, madres o tutores siguen tus clases, e invita a uno, en la <Link href="/dashboard/settings">configuración de tu cuenta</Link>. Los estudiantes de 18 años o más pueden quitar una cuenta de padre allí; los más jóvenes pueden pedírnoslo.
+            </li>
+            <li>
+              Desactiva la sincronización de calendario creando una nueva dirección de calendario en la página Calendario. La anterior deja de funcionar.
+            </li>
             <li>Un padre, madre o tutor puede retirar el consentimiento para su hijo o hija en cualquier momento contactándonos.</li>
           </ul>
         ),
@@ -583,7 +601,7 @@ export const es: PolicySet = {
           <p>
             Muchos de nuestros estudiantes son menores de 18 años. Un padre, madre o tutor da su{' '}
             <Link href={to('/parent-consent')}>consentimiento</Link> antes de que empiecen las clases y puede pedir ver o
-            eliminar la información de su hijo o hija. Si tienes menos de 13 años, pide a tu padre, madre o tutor que cree
+            eliminar la información de su hijo o hija. Un padre, madre o tutor también puede seguir los horarios de clase, la asistencia y las tareas de su hijo o hija con una cuenta de padre, conectada con el enlace de consentimiento o con un código de invitación de su hijo o hija. Si tienes menos de 13 años, pide a tu padre, madre o tutor que cree
             tu cuenta contigo.
           </p>
         ),
