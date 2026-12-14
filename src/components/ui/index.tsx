@@ -131,6 +131,7 @@ export const STATUS_TONES: Record<string, Tone> = {
   waitlisted: 'warn',
   rejected: 'danger',
   withdrawn: 'neutral',
+  ended: 'neutral',
   published: 'ok',
   closed: 'neutral',
   archived: 'neutral',

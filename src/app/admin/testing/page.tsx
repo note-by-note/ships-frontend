@@ -6,6 +6,7 @@ import { RequirePermission } from '@/components/layout/admin-guard';
 import { accountHome, useAuth } from '@/components/account/auth-provider';
 import { DashboardHeading, Panel } from '@/components/layout/dashboard-shell';
 import { Alert, Badge, Button, Card, EmptyState, Spinner } from '@/components/ui';
+import { useConfirm } from '@/components/ui/confirm';
 import { Select } from '@/components/ui/fields';
 import { ApiError, api } from '@/lib/api';
 import type { TestAccount } from '@/lib/types';
@@ -17,6 +18,7 @@ import type { TestAccount } from '@/lib/types';
 
 export default function TestingPage() {
   const router = useRouter();
+  const confirm = useConfirm();
   const { enterTestAccount } = useAuth();
   const [accounts, setAccounts] = useState<TestAccount[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -156,8 +158,14 @@ export default function TestingPage() {
                           size="sm"
                           variant="danger"
                           disabled={busy !== null}
-                          onClick={() => {
-                            if (window.confirm(`Delete ${account.name} and everything it created?`)) {
+                          onClick={async () => {
+                            const yes = await confirm({
+                              title: `Delete ${account.name}?`,
+                              body: <p>The test account and everything it created are deleted for good.</p>,
+                              confirmLabel: 'Delete test account',
+                              danger: true,
+                            });
+                            if (yes) {
                               void run(`delete-${account.id}`, () => api.post(`/testing/accounts/${account.id}/delete`), 'Test account deleted.');
                             }
                           }}

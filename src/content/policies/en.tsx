@@ -465,7 +465,8 @@ export const en: PolicySet = {
             <li>
               <strong>The Note by Note team.</strong> Volunteers see only what their role needs. Admins can read messages
               between mentors and students, and team messages, to keep people safe, such as when one is reported. Only admins
-              see reports, and the person reported isn’t told who raised them. Some volunteers see only totals, never names.
+              see reports, and the person reported isn’t told who raised them. Messages from our contact form are seen by admins and the
+              team members they choose. Some volunteers see only totals, never names.
             </li>
             <li>
               <strong>Services that run the site for us</strong> (listed below), only to do that job.
@@ -495,7 +496,7 @@ export const en: PolicySet = {
               remove anything that could identify you from the addresses it sees.
             </li>
             <li>
-              <strong>Formspree</strong> delivers messages from our contact form.
+              <strong>Formspree</strong> emails us the messages sent through our contact and partner forms. We also keep a copy on our own server.
             </li>
             <li>
               <strong>An email delivery service</strong> sends the site’s emails, such as lesson notices and consent requests.
@@ -533,7 +534,7 @@ export const en: PolicySet = {
           <p>
             Connections to the site are encrypted. Passwords are stored scrambled. Location and camera details are removed
             from uploaded photos. Volunteers’ access is limited to their role, and only test accounts can be entered by staff,
-            never a real person’s account.
+            never a real person’s account. Private staff pages, such as reports, can also need an extra password.
           </p>
         ),
       },

@@ -10,8 +10,10 @@ import { SITE } from '@/lib/site';
 import type { LinkedParent } from '@/lib/types';
 import { Panel } from '../layout/dashboard-shell';
 import { Alert, Button } from '../ui';
+import { useConfirm } from '../ui/confirm';
 
 export function ParentsPanel() {
+  const confirm = useConfirm();
   const [parents, setParents] = useState<LinkedParent[] | null>(null);
   const [canRemove, setCanRemove] = useState(false);
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
@@ -46,7 +48,13 @@ export function ParentsPanel() {
   }
 
   async function remove(parent: LinkedParent) {
-    if (!window.confirm(`Remove ${parent.name}? They’ll stop seeing your lessons.`)) return;
+    const yes = await confirm({
+      title: `Remove ${parent.name}?`,
+      body: <p>They’ll stop seeing your lessons. To connect again, they’ll need a new code from you.</p>,
+      confirmLabel: 'Remove',
+      danger: true,
+    });
+    if (!yes) return;
     try {
       await api.delete(`/me/parents/${parent.id}`);
       load();

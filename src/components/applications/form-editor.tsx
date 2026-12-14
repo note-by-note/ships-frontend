@@ -19,6 +19,7 @@ import type {
 } from '@/lib/types';
 import { QuestionInput } from './question-input';
 import { Alert, Badge, Button, Card, PageHeader, Spinner, StatusBadge, cx, humanize } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { Field, Select, TextArea, TextInput } from '../ui/fields';
 
 const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
@@ -111,6 +112,7 @@ const ACCESS_CHOICES: { value: Access; label: string; help: string }[] = [
 const codeOf = (value: string) => value.replace(/\s+/g, '').toUpperCase();
 
 export function FormEditor({ slug }: { slug: string }) {
+  const confirm = useConfirm();
   const [form, setForm] = useState<ApplicationForm | null>(null);
   const [sections, setSections] = useState<FormSection[]>([]);
   const [title, setTitle] = useState('');
@@ -207,6 +209,30 @@ export function FormEditor({ slug }: { slug: string }) {
     if (status === 'published' && !sections.some((section) => section.questions.length)) {
       setError('Add at least one question before opening the form.');
       return;
+    }
+
+    if (status && status !== form.status) {
+      const yes = await confirm(
+        status === 'published'
+          ? {
+              title: 'Open this form?',
+              body: <p>Your changes are saved, and people can apply with it {access === 'code' ? 'if they have the code' : 'straight away'}.</p>,
+              confirmLabel: 'Save and open',
+            }
+          : status === 'archived'
+            ? {
+                title: 'Archive this form?',
+                body: <p>It leaves the site. Applications already sent are kept.</p>,
+                confirmLabel: 'Archive form',
+                danger: true,
+              }
+            : {
+                title: 'Close this form?',
+                body: <p>Your changes are saved, and nobody can start or send an application until it’s open again.</p>,
+                confirmLabel: 'Save and close',
+              },
+      );
+      if (!yes) return;
     }
 
     setSaving(true);

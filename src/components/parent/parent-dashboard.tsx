@@ -16,6 +16,7 @@ import type { AttendanceCounts, Homework, ParentChild } from '@/lib/types';
 import { DashboardHeading } from '../layout/dashboard-shell';
 import { ReportConcernButton } from '../policies/report-concern';
 import { Alert, Badge, Button, EmptyState, Spinner, cx } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { Field, Select, TextArea } from '../ui/fields';
 
 const APPLICATION_WORDS: Record<string, string> = {
@@ -257,10 +258,17 @@ function ThisWeek({ kids }: { kids: ParentChild[] }) {
 }
 
 function ChildCard({ child, onUnlinked }: { child: ParentChild; onUnlinked: () => void }) {
+  const confirm = useConfirm();
   const [error, setError] = useState<string | null>(null);
 
   async function unlink() {
-    if (!window.confirm(`Stop following ${child.firstName}’s lessons? You can connect again later with a new invite code.`)) return;
+    const yes = await confirm({
+      title: `Stop following ${child.firstName}’s lessons?`,
+      body: <p>You can connect again later with a new invite code.</p>,
+      confirmLabel: 'Stop following',
+      danger: true,
+    });
+    if (!yes) return;
     try {
       await api.delete(`/parent/children/${child.id}`);
       onUnlinked();

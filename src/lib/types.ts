@@ -226,7 +226,8 @@ export type Permission =
   | 'resources.manage'
   | 'hours.approve'
   | 'team.manage'
-  | 'announcements.manage';
+  | 'announcements.manage'
+  | 'access.manage';
 
 export const STAFF_ROLES: StaffRole[] = ['admin', 'tech', 'outreach', 'marketing'];
 
@@ -316,6 +317,28 @@ export interface MentorProfile {
   isTest?: boolean;
   screening?: { backgroundCheckCleared?: boolean; childSafetyCertified?: boolean; note?: string };
   account?: { id: string; name: string; email: string } | null;
+  /** Staff area only, for people who can manage mentors. */
+  students?: MatchedStudent[];
+  pendingRequests?: number;
+  /** Set when staff removed this mentor from the program. */
+  removal?: { at: string; byName: string; reason: string; account: { name: string; email: string } | null } | null;
+}
+
+/** A student's weekly time, on the clock it was agreed in. */
+export interface MatchedLesson {
+  day: Weekday;
+  start: string;
+  durationMinutes: number;
+  timeZone: string;
+}
+
+/** Someone a mentor teaches, as staff see it. */
+export interface MatchedStudent {
+  pairingId: string;
+  name: string;
+  instrument: string;
+  since: string;
+  lesson: MatchedLesson | null;
 }
 
 export type PageTheme = 'sky' | 'gold' | 'sage' | 'coral' | 'mist';
@@ -345,6 +368,10 @@ export interface MentorListing {
   backgroundCheckCleared: boolean;
   isTest: boolean;
   account: { id: string; name: string; email: string } | null;
+  removedAt: string | null;
+  /** Who they're matched with. Missing for staff who can only read profiles. */
+  students?: MatchedStudent[];
+  pendingRequests?: number;
   updatedAt: string;
 }
 
@@ -354,7 +381,7 @@ export interface MatchRequest {
   application?: string | null;
   /** Set when staff suggested this match from the Matching page. */
   matchedBy?: string | null;
-  status: 'pending' | 'accepted' | 'declined' | 'withdrawn';
+  status: 'pending' | 'accepted' | 'declined' | 'withdrawn' | 'ended';
   instrument: string;
   format?: string;
   preferredDays?: string[];
@@ -412,8 +439,8 @@ export interface StaffOverview {
   matchRequests: Record<string, number>;
   /** Whether the API has SMTP settings, i.e. absence emails actually go out. */
   emailConfigured: boolean;
-  /** What's waiting for staff: photos to approve, hours to approve, reported messages. */
-  waiting?: { photos: number; hours: number; reports: number; toMatch?: number };
+  /** What's waiting for staff. `contact` is 0 for anyone who can't see contact messages. */
+  waiting?: { photos: number; hours: number; reports: number; toMatch?: number; contact?: number };
   /** Sent student applications per school picked on the form. */
   studentsBySchool?: { school: string; count: number }[];
 }
@@ -456,6 +483,54 @@ export interface MentorSuggestion {
 export interface MatchingBoard {
   needsMentor: (MatchingStudent & { declined: string[]; suggestions: MentorSuggestion[] })[];
   waiting: (MatchingStudent & { requestId: string; mentor: string; since: string; byStaff: boolean })[];
+  /** Everyone matched with a mentor now. */
+  matched: MatchedPair[];
+}
+
+export interface MatchedPair {
+  pairingId: string;
+  student: string;
+  mentor: string;
+  mentorId: string;
+  instrument: string;
+  since: string;
+  lesson: MatchedLesson | null;
+  isTest: boolean;
+}
+
+// --- Contact messages, and who can open what (staff) ----------------------------------
+
+/** Something sent from the contact page or the partner form. */
+export interface ContactMessage {
+  id: string;
+  kind: 'contact' | 'partner';
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  partner: { kind: string; organization: string; role: string; place: string; ways: string[] } | null;
+  createdAt: string;
+  /** You haven't opened it yet. */
+  isNew: boolean;
+  doneAt: string | null;
+  doneByName: string;
+}
+
+/** Staff pages the private password can protect. Mirrors `ships-api/src/schema/siteSettings.ts`. */
+export type PrivateArea = 'reports' | 'messages' | 'applications' | 'contact' | 'people';
+
+export interface PrivateStatus {
+  passwordSet: boolean;
+  protected: PrivateArea[];
+  /** Areas that need the password from you right now. */
+  locked: PrivateArea[];
+  unlockedUntil: string | null;
+}
+
+export interface AccessSettings {
+  contact: { roles: StaffRole[]; people: string[] };
+  private: { passwordSet: boolean; areas: PrivateArea[]; changedAt: string | null; changedByName: string };
+  staff: { id: string; name: string; email: string; role: StaffRole }[];
 }
 
 export interface PartnerSchool {

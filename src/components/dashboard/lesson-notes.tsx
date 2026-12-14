@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiError, api } from '@/lib/api';
 import type { LessonNote, Pairing } from '@/lib/types';
 import { Alert, Button, Spinner, cx } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { TextArea, TextInput } from '../ui/fields';
 
 const MAX_PRACTICE = 10;
@@ -112,6 +113,7 @@ export function MeetingLink({ pairing, onSaved }: { pairing: Pairing; onSaved: (
 export function LessonNotes({ pairing }: { pairing: Pairing }) {
   const [notes, setNotes] = useState<LessonNote[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
   const [writing, setWriting] = useState<LessonNote | 'new' | null>(null);
   const [showAll, setShowAll] = useState(false);
   const isMentor = pairing.side === 'mentor';
@@ -142,7 +144,13 @@ export function LessonNotes({ pairing }: { pairing: Pairing }) {
   }
 
   async function remove(note: LessonNote) {
-    if (!window.confirm(`Remove your notes from ${longDate(note.date)}?`)) return;
+    const yes = await confirm({
+      title: 'Remove these notes?',
+      body: <p>Your notes and practice list from {longDate(note.date)} are deleted for your student too.</p>,
+      confirmLabel: 'Remove notes',
+      danger: true,
+    });
+    if (!yes) return;
     try {
       await api.delete(`/lessons/${pairing.id}/notes/${note.id}`);
       load();

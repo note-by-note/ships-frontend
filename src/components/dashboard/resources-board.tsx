@@ -16,6 +16,7 @@ import { ApiError, api } from '@/lib/api';
 import { ALL_TEAMS, TEAM_LABELS, type Pairing, type ResourceTeam, type SharedResource } from '@/lib/types';
 import { Icon, type IconName } from '../public/marketing';
 import { Alert, Button, Spinner, cx } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { Field, TextArea, TextInput } from '../ui/fields';
 import { ReportConcernButton } from '../policies/report-concern';
 
@@ -199,6 +200,7 @@ function ResourceCard({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [teams, setTeams] = useState<ResourceTeam[]>(resource.teams ?? []);
+  const confirm = useConfirm();
   const [editingTeams, setEditingTeams] = useState<ResourceTeam[] | null>(null);
 
   async function run(label: string, action: () => Promise<unknown>) {
@@ -214,7 +216,13 @@ function ResourceCard({
   }
 
   async function remove() {
-    if (!window.confirm(`Remove “${resource.title}”? People you shared it with won’t see it any more.`)) return;
+    const yes = await confirm({
+      title: `Remove “${resource.title}”?`,
+      body: <p>People it was shared with won’t see it any more.</p>,
+      confirmLabel: 'Remove',
+      danger: true,
+    });
+    if (!yes) return;
     await run('remove', async () => {
       await api.delete(`/resources/${resource.id}`);
       onDeleted();

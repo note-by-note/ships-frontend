@@ -505,7 +505,8 @@ export const fr: PolicySet = {
               <strong>L’équipe de Note by Note.</strong> Les bénévoles ne voient que ce dont leur rôle a besoin. Les
               administrateurs peuvent lire les messages entre mentors et élèves, ainsi que les messages d’équipe, pour assurer
               la sécurité de chacun, par exemple quand un message est signalé. Seuls les administrateurs voient les signalements,
-              et la personne signalée ne sait pas qui l’a signalée. Certains bénévoles ne voient que des totaux, jamais de noms.
+              et la personne signalée ne sait pas qui l’a signalée. Les messages du formulaire de contact sont vus par
+              les administrateurs et les membres de l’équipe qu’ils choisissent. Certains bénévoles ne voient que des totaux, jamais de noms.
             </li>
             <li>
               <strong>Les services qui font fonctionner le site</strong> (listés ci-dessous), uniquement pour ce travail.
@@ -537,7 +538,7 @@ export const fr: PolicySet = {
               identifier.
             </li>
             <li>
-              <strong>Formspree</strong> transmet les messages de notre formulaire de contact.
+              <strong>Formspree</strong> nous envoie par courriel les messages de nos formulaires de contact et de partenariat. Nous en gardons aussi une copie sur notre propre serveur.
             </li>
             <li>
               <strong>Un service d’envoi de courriels</strong> envoie les courriels du site, comme les avis de cours et
@@ -579,6 +580,7 @@ export const fr: PolicySet = {
             Les connexions au site sont chiffrées. Les mots de passe sont conservés sous une forme brouillée. Les données
             de lieu et d’appareil photo sont retirées des photos téléversées. L’accès des bénévoles est limité à leur
             rôle, et l’équipe ne peut entrer que dans des comptes de test, jamais dans le compte d’une vraie personne.
+            Les pages privées de l’équipe, comme les signalements, peuvent aussi demander un mot de passe supplémentaire.
           </p>
         ),
       },

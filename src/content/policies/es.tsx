@@ -488,7 +488,8 @@ export const es: PolicySet = {
               <strong>El equipo de Note by Note.</strong> Los voluntarios solo ven lo que necesita su función. Los
               administradores pueden leer los mensajes entre mentores y estudiantes, y los mensajes de equipo, para proteger a
               las personas, por ejemplo cuando se reporta uno. Solo los administradores ven los reportes, y la persona reportada
-              no sabe quién la reportó. Algunos voluntarios solo ven totales, nunca nombres.
+              no sabe quién la reportó. Los mensajes del formulario de contacto los ven los administradores y las personas del
+              equipo que ellos eligen. Algunos voluntarios solo ven totales, nunca nombres.
             </li>
             <li>
               <strong>Servicios que hacen funcionar el sitio</strong> (en la lista de abajo), solo para hacer ese trabajo.
@@ -518,7 +519,7 @@ export const es: PolicySet = {
               anuncios, y quitamos de las direcciones que ve todo lo que podría identificarte.
             </li>
             <li>
-              <strong>Formspree</strong> entrega los mensajes de nuestro formulario de contacto.
+              <strong>Formspree</strong> nos envía por correo los mensajes de nuestros formularios de contacto y de colaboración. También guardamos una copia en nuestro propio servidor.
             </li>
             <li>
               <strong>Un servicio de envío de correos</strong> envía los correos del sitio, como avisos de clases y
@@ -558,7 +559,8 @@ export const es: PolicySet = {
           <p>
             Las conexiones con el sitio están cifradas. Las contraseñas se guardan codificadas. Se quitan los datos de
             ubicación y de cámara de las fotos que se suben. El acceso de los voluntarios se limita a su función, y el
-            personal solo puede entrar en cuentas de prueba, nunca en la cuenta de una persona real.
+            personal solo puede entrar en cuentas de prueba, nunca en la cuenta de una persona real. Las páginas
+            privadas del personal, como los reportes, también pueden pedir una contraseña adicional.
           </p>
         ),
       },

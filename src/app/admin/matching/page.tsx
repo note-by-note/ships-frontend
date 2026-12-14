@@ -3,15 +3,20 @@
 // Matching: accepted students who still need a mentor, each with the mentors
 // who fit best and why. "Match" sends that mentor a request marked as
 // suggested by the team; tick "already agreed" to pair them straight away.
+// Below that, everyone matched now, to change a mentor or end the lessons.
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { RequirePermission } from '@/components/layout/admin-guard';
 import { DashboardHeading, Panel } from '@/components/layout/dashboard-shell';
+import { PrivateGate } from '@/components/layout/private-gate';
 import { ApplicationTabs } from '@/components/layout/staff-shell';
+import { ChangeMentorDialog, EndLessonsDialog, lessonText } from '@/components/staff/pairing-dialogs';
 import { Alert, Badge, Button, Spinner } from '@/components/ui';
+import { Modal, useConfirm } from '@/components/ui/confirm';
+import { TextInput } from '@/components/ui/fields';
 import { ApiError, api } from '@/lib/api';
-import type { MatchingBoard, MentorSuggestion } from '@/lib/types';
+import type { MatchedPair, MatchingBoard, MentorSuggestion } from '@/lib/types';
 
 type Student = MatchingBoard['needsMentor'][number];
 
@@ -24,6 +29,18 @@ function since(iso: string) {
 }
 
 export default function MatchingPage() {
+  return (
+    <RequirePermission anyOf={['applications.review']}>
+      <ApplicationTabs />
+      <PrivateGate area="applications">
+        <Matching />
+      </PrivateGate>
+    </RequirePermission>
+  );
+}
+
+function Matching() {
+  const confirm = useConfirm();
   const [board, setBoard] = useState<MatchingBoard | null>(null);
   const [includeTest, setIncludeTest] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +57,12 @@ export default function MatchingPage() {
   useEffect(load, [load]);
 
   async function withdraw(requestId: string, mentor: string) {
-    if (!window.confirm(`Withdraw the request to ${plain(mentor)}? You can then pick another mentor.`)) return;
+    const yes = await confirm({
+      title: `Withdraw the request to ${plain(mentor)}?`,
+      body: <p>It leaves their dashboard. You can then pick another mentor.</p>,
+      confirmLabel: 'Withdraw request',
+    });
+    if (!yes) return;
     try {
       await api.post(`/matching/${requestId}/withdraw`);
       setNotice(null);
@@ -51,11 +73,10 @@ export default function MatchingPage() {
   }
 
   return (
-    <RequirePermission anyOf={['applications.review']}>
-      <ApplicationTabs />
+    <>
       <DashboardHeading
         title="Matching"
-        description="Accepted students who still need a mentor, with the mentors who fit them best."
+        description="Accepted students who still need a mentor, with the mentors who fit them best, and everyone matched now."
       />
 
       <div className="flex max-w-5xl flex-col gap-6">
@@ -110,6 +131,15 @@ export default function MatchingPage() {
                 </ul>
               </Panel>
             ) : null}
+
+            <MatchedNow
+              pairs={board.matched ?? []}
+              onChanged={(message) => {
+                setNotice(message);
+                load();
+                window.scrollTo({ top: 0 });
+              }}
+            />
           </>
         )}
       </div>
@@ -126,7 +156,68 @@ export default function MatchingPage() {
           }}
         />
       ) : null}
-    </RequirePermission>
+    </>
+  );
+}
+
+function MatchedNow({ pairs, onChanged }: { pairs: MatchedPair[]; onChanged: (message: string) => void }) {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<{ what: 'change' | 'end'; pairing: MatchedPair } | null>(null);
+  const shown = pairs.filter((pair) =>
+    `${pair.student} ${pair.mentor} ${pair.instrument}`.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const dialog = open && {
+    pairing: open.pairing,
+    onClose: () => setOpen(null),
+    onDone: (message: string) => {
+      setOpen(null);
+      onChanged(message);
+    },
+  };
+
+  return (
+    <Panel title={pairs.length ? `Matched now (${pairs.length})` : 'Matched now'}>
+      {!pairs.length ? <p className="text-sm text-ink-soft">Nobody is matched yet.</p> : null}
+      {pairs.length > 8 ? (
+        <TextInput
+          type="search"
+          aria-label="Search matches"
+          placeholder="Search by student, mentor or instrument"
+          className="mb-2 max-w-sm"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      ) : null}
+      {pairs.length && !shown.length ? <p className="py-3 text-sm text-ink-soft">No matches for “{query}”.</p> : null}
+      <ul className="divide-y divide-line">
+        {shown.map((pair) => (
+          <li key={pair.pairingId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <p className="font-medium text-navy">
+                {plain(pair.student)} <span className="font-normal text-ink-soft">with</span>{' '}
+                <Link href={`/admin/mentors/${pair.mentorId}`} className="hover:underline">
+                  {plain(pair.mentor)}
+                </Link>
+                {pair.isTest ? <Badge tone="warn" className="ml-2">Test</Badge> : null}
+              </p>
+              <p className="text-sm text-ink-soft">
+                {pair.instrument} · {lessonText(pair.lesson)} · since {since(pair.since)}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="secondary" onClick={() => setOpen({ what: 'change', pairing: pair })}>
+                Change mentor
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setOpen({ what: 'end', pairing: pair })}>
+                End lessons
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {dialog && open.what === 'change' ? <ChangeMentorDialog {...dialog} /> : null}
+      {dialog && open.what === 'end' ? <EndLessonsDialog {...dialog} /> : null}
+    </Panel>
   );
 }
 
@@ -226,38 +317,33 @@ function ConfirmMatch({
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="match-title" className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <h2 id="match-title" className="font-display text-xl font-bold text-navy">
-          Match {studentName} with {mentorName}?
-        </h2>
-        <p className="mt-2 text-sm text-ink-soft">
-          {mentorName} gets a request to teach {studentName} ({student.instrument}), marked as suggested by the team.
-          They accept or decline it from their dashboard.
+    <Modal title={`Match ${studentName} with ${mentorName}?`} onClose={onClose} locked={busy}>
+      <p className="mt-2 text-sm text-ink-soft">
+        {mentorName} gets a request to teach {studentName} ({student.instrument}), marked as suggested by the team.
+        They accept or decline it from their dashboard.
+      </p>
+      <label className="mt-4 flex items-start gap-3 rounded-xl bg-paper p-3 text-sm">
+        <input type="checkbox" checked={confirmNow} onChange={(event) => setConfirmNow(event.target.checked)} className="mt-0.5 size-4 accent-navy" />
+        <span>
+          <span className="font-medium text-ink">{mentorName} has already agreed</span>
+          <span className="block text-ink-soft">Match them now, without waiting for {mentorName} to accept.</span>
+        </span>
+      </label>
+      {student.consent === 'needed' ? (
+        <p className="mt-3 rounded-xl bg-warn-soft p-3 text-sm text-warn">
+          {studentName}’s parent or guardian hasn’t given consent yet. You can match them, but lessons shouldn’t start
+          until it’s given.
         </p>
-        <label className="mt-4 flex items-start gap-3 rounded-xl bg-paper p-3 text-sm">
-          <input type="checkbox" checked={confirmNow} onChange={(event) => setConfirmNow(event.target.checked)} className="mt-0.5 size-4 accent-navy" />
-          <span>
-            <span className="font-medium text-ink">{mentorName} has already agreed</span>
-            <span className="block text-ink-soft">Match them now, without waiting for {mentorName} to accept.</span>
-          </span>
-        </label>
-        {student.consent === 'needed' ? (
-          <p className="mt-3 rounded-xl bg-warn-soft p-3 text-sm text-warn">
-            {studentName}’s parent or guardian hasn’t given consent yet. You can match them, but lessons shouldn’t start
-            until it’s given.
-          </p>
-        ) : null}
-        {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button onClick={match} disabled={busy}>
-            {busy ? 'Matching…' : confirmNow ? 'Match now' : 'Send request'}
-          </Button>
-        </div>
+      ) : null}
+      {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="secondary" onClick={onClose} disabled={busy}>
+          Cancel
+        </Button>
+        <Button onClick={match} disabled={busy}>
+          {busy ? 'Matching…' : confirmNow ? 'Match now' : 'Send request'}
+        </Button>
       </div>
-    </div>
+    </Modal>
   );
 }

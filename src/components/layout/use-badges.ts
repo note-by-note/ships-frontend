@@ -1,7 +1,7 @@
 'use client';
 
 // The numbers on the sidebar (unread messages, unread team messages, new
-// announcements), from one small request (`GET /me/badges`) shared by every
+// announcements, new contact messages), from one small request (`GET /me/badges`) shared by every
 // part of the page that shows them.
 //
 // To keep requests down it checks:
@@ -20,9 +20,11 @@ export interface Badges {
   messages: number;
   team: number;
   announcements: number;
+  /** New messages from the contact form, or null if this person isn't shown them. */
+  contact: number | null;
 }
 
-const EMPTY: Badges = { messages: 0, team: 0, announcements: 0 };
+const EMPTY: Badges = { messages: 0, team: 0, announcements: 0, contact: null };
 const MIN_GAP_MS = 20_000;
 const POLL_MS = 60_000;
 

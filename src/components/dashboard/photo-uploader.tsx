@@ -12,6 +12,7 @@ import { canvasToJpeg, readImage } from '@/lib/images';
 import type { PhotoState } from '@/lib/types';
 import { Avatar } from '../ui/avatar';
 import { Button } from '../ui';
+import { useConfirm } from '../ui/confirm';
 
 const SIZE = 640;
 
@@ -53,6 +54,7 @@ export function PhotoUploader({
   state: PhotoState;
   onChange: (next: PhotoState) => void;
 }) {
+  const confirm = useConfirm();
   const [pendingSrc, setPendingSrc] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +97,13 @@ export function PhotoUploader({
   }
 
   async function remove() {
-    if (!window.confirm('Remove your photo? Your initials will show instead.')) return;
+    const yes = await confirm({
+      title: 'Remove your photo?',
+      body: <p>Your initials will show instead.</p>,
+      confirmLabel: 'Remove photo',
+      danger: true,
+    });
+    if (!yes) return;
     setBusy('remove');
     try {
       const body = await api.delete<{ data: PhotoState }>(`/mentors/${mentorId}/photo`);

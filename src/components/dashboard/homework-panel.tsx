@@ -10,9 +10,11 @@ import { todayKey } from '@/lib/calendar';
 import { formatDate } from '@/lib/schedule';
 import type { Homework, Pairing } from '@/lib/types';
 import { Alert, Badge, Button, cx } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { Field, TextArea, TextInput } from '../ui/fields';
 
 export function HomeworkPanel({ pairing }: { pairing: Pairing }) {
+  const confirm = useConfirm();
   const mentor = pairing.side === 'mentor';
   const nextLesson = pairing.upcoming?.find((lesson) => !lesson.notices.length)?.date ?? '';
   const [items, setItems] = useState<Homework[] | null>(null);
@@ -29,6 +31,16 @@ export function HomeworkPanel({ pairing }: { pairing: Pairing }) {
   }, [pairing.id]);
 
   useEffect(load, [load]);
+
+  async function remove(item: Homework) {
+    const yes = await confirm({
+      title: `Remove “${item.title}”?`,
+      body: <p>Your student won’t see it any more.</p>,
+      confirmLabel: 'Remove homework',
+      danger: true,
+    });
+    if (yes) void run(() => api.delete(`/lessons/${pairing.id}/homework/${item.id}`));
+  }
 
   async function run(action: () => Promise<unknown>) {
     setError(null);
@@ -104,9 +116,7 @@ export function HomeworkPanel({ pairing }: { pairing: Pairing }) {
                 mentor={mentor}
                 onToggle={(doneNow) => run(() => api.patch(`/lessons/${pairing.id}/homework/${item.id}`, { done: doneNow }))}
                 onEdit={() => setEditing(item.id)}
-                onRemove={() => {
-                  if (window.confirm(`Remove “${item.title}”?`)) void run(() => api.delete(`/lessons/${pairing.id}/homework/${item.id}`));
-                }}
+                onRemove={() => remove(item)}
               />
             ),
           )}
@@ -128,9 +138,7 @@ export function HomeworkPanel({ pairing }: { pairing: Pairing }) {
                   mentor={mentor}
                   onToggle={(doneNow) => run(() => api.patch(`/lessons/${pairing.id}/homework/${item.id}`, { done: doneNow }))}
                   onEdit={() => setEditing(item.id)}
-                  onRemove={() => {
-                    if (window.confirm(`Remove “${item.title}”?`)) void run(() => api.delete(`/lessons/${pairing.id}/homework/${item.id}`));
-                  }}
+                  onRemove={() => remove(item)}
                 />
               ))}
             </ul>

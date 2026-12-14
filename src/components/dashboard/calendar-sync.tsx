@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { ApiError, api } from '@/lib/api';
 import { feedUrl, googleSubscribeUrl, webcalUrl } from '@/lib/calendar';
 import { Alert, Button } from '../ui';
+import { useConfirm } from '../ui/confirm';
 
 const STEPS: { app: string; steps: string[] }[] = [
   {
@@ -41,6 +42,7 @@ const STEPS: { app: string; steps: string[] }[] = [
 ];
 
 export function CalendarSync({ intro }: { intro?: string } = {}) {
+  const confirm = useConfirm();
   const [token, setToken] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -135,10 +137,13 @@ export function CalendarSync({ intro }: { intro?: string } = {}) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => {
-                  if (window.confirm('Make a new address? The old one stops working, so you’ll need to add the new one to your calendar app again.')) {
-                    void load(true);
-                  }
+                onClick={async () => {
+                  const yes = await confirm({
+                    title: 'Make a new calendar address?',
+                    body: <p>The old one stops working, so you’ll need to add the new one to your calendar app again.</p>,
+                    confirmLabel: 'Make a new one',
+                  });
+                  if (yes) void load(true);
                 }}
                 className="font-semibold text-coral underline"
               >

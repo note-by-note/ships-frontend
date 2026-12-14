@@ -10,6 +10,7 @@ import type { Application } from '@/lib/types';
 import { useAuth } from '../account/auth-provider';
 import { NextSteps } from './next-steps';
 import { Alert, Button, ButtonLink, Card, EmptyState, Spinner, StatusBadge } from '../ui';
+import { useConfirm } from '../ui/confirm';
 
 /** Statuses an applicant can still withdraw from (the API's list). */
 const WITHDRAWABLE = ['draft', 'submitted', 'under_review', 'waitlisted', 'accepted'];
@@ -22,6 +23,7 @@ const KIND_LABEL: Record<Application['formKind'], string> = {
 
 export function MyApplications() {
   const { user, loading: authLoading } = useAuth();
+  const confirm = useConfirm();
   const [applications, setApplications] = useState<Application[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -40,11 +42,22 @@ export function MyApplications() {
   async function withdraw(application: Application) {
     const what =
       application.status === 'draft'
-        ? 'This application hasn’t been sent. Withdraw it?'
+        ? 'This application hasn’t been sent yet.'
         : application.status === 'accepted'
-          ? 'You’ve been accepted. Withdrawing tells the team you no longer want a place, and cancels any mentor request that hasn’t been answered. Withdraw?'
-          : 'Withdraw this application? The team will stop reviewing it.';
-    if (!window.confirm(`${what}\n\nYou can apply again later, and your answers will be kept.`)) return;
+          ? 'You’ve been accepted. Withdrawing tells the team you no longer want a place, and cancels any mentor request that hasn’t been answered.'
+          : 'The team will stop reviewing it.';
+    const yes = await confirm({
+      title: 'Withdraw this application?',
+      body: (
+        <>
+          <p>{what}</p>
+          <p>You can apply again later, and your answers will be kept.</p>
+        </>
+      ),
+      confirmLabel: 'Withdraw',
+      danger: true,
+    });
+    if (!yes) return;
     setBusy(application.id);
     setError(null);
     try {

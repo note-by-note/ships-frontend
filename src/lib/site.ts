@@ -91,7 +91,7 @@ export const POLICIES = [
 export const POLICIES_UPDATED: Record<PolicyKey, string> = {
   conduct: '2026-10-29',
   terms: '2026-10-29',
-  privacy: '2026-11-30',
+  privacy: '2026-12-14',
   consent: '2026-10-29',
 };
 

@@ -66,7 +66,41 @@ function setRefreshToken(token: string | null) {
 export function setSession(session: { accessToken: string; refreshToken: string } | null) {
   accessToken = session?.accessToken ?? null;
   setRefreshToken(session?.refreshToken ?? null);
+  if (!session) setPrivatePass(null);
   notify();
+}
+
+// --- Private staff pages ----------------------------------------------------------
+//
+// Entering the private password gives a pass that lasts an hour. It's kept for
+// this tab only, sent with every request, and useless to any other account.
+
+const PRIVATE_KEY = 'nbn.private';
+
+/** Fired when private pages are unlocked or locked again (see private-gate.tsx). */
+export const PRIVATE_CHANGED = 'nbn:private-changed';
+
+/** The current pass, or null if there isn't one or its hour is up. */
+export function getPrivatePass(): string | null {
+  try {
+    const saved = typeof window === 'undefined' ? null : window.sessionStorage.getItem(PRIVATE_KEY);
+    if (!saved) return null;
+    const pass = JSON.parse(saved) as { token: string; expiresAt: string };
+    return new Date(pass.expiresAt).getTime() > Date.now() ? pass.token : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setPrivatePass(pass: { token: string; expiresAt: string } | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (pass) window.sessionStorage.setItem(PRIVATE_KEY, JSON.stringify(pass));
+    else window.sessionStorage.removeItem(PRIVATE_KEY);
+  } catch {
+    /* see getRefreshToken */
+  }
+  window.dispatchEvent(new Event(PRIVATE_CHANGED));
 }
 
 export function hasStoredSession(): boolean {
@@ -83,7 +117,10 @@ export function hasAccessToken(): boolean {
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     if (event.key !== REFRESH_KEY && event.key !== null) return;
-    if (!event.newValue) accessToken = null;
+    if (!event.newValue) {
+      accessToken = null;
+      setPrivatePass(null);
+    }
     notify();
   });
 }
@@ -203,6 +240,8 @@ export interface RequestOptions {
   file?: Blob;
   /** Send no Authorization header even if signed in (used by login/register). */
   anonymous?: boolean;
+  /** Let the request finish even if the page is closed meanwhile (small bodies only). */
+  keepalive?: boolean;
   signal?: AbortSignal;
 }
 
@@ -211,12 +250,15 @@ async function request(path: string, options: RequestOptions, retrying = false):
   if (options.file) headers['Content-Type'] = options.file.type || 'application/octet-stream';
   else if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (!options.anonymous && accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const privatePass = options.anonymous ? null : getPrivatePass();
+  if (privatePass) headers['X-Private-Access'] = privatePass;
 
   const response = await fetch(`${BASE_URL}${path}`, {
     method: options.method ?? 'GET',
     headers,
     body: options.file ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     signal: options.signal,
+    keepalive: options.keepalive,
   });
 
   if (response.status === 401 && !options.anonymous && !retrying) {
@@ -225,7 +267,12 @@ async function request(path: string, options: RequestOptions, retrying = false):
     if (await refreshOnce()) return request(path, options, true);
   }
 
-  if (!response.ok) throw await parseError(response);
+  if (!response.ok) {
+    const error = await parseError(response);
+    // The hour is up, or an admin changed the private password: ask for it again.
+    if (error.code === 'private_locked') setPrivatePass(null);
+    throw error;
+  }
   return response;
 }
 
@@ -330,6 +377,7 @@ export function beginTestSession(session: { accessToken: string; refreshToken: s
   } else {
     writeKey(STAFF_REFRESH_KEY, getRefreshToken());
   }
+  setPrivatePass(null);
   setSession(session);
 }
 

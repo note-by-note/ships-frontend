@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { RequirePermission } from '@/components/layout/admin-guard';
 import { useAuth } from '@/components/account/auth-provider';
 import { DashboardHeading } from '@/components/layout/dashboard-shell';
+import { PrivateGate } from '@/components/layout/private-gate';
 import { Alert, Badge, Button, Card, EmptyState, Spinner } from '@/components/ui';
+import { useConfirm } from '@/components/ui/confirm';
 import { Select, TextInput } from '@/components/ui/fields';
 import { ApiError, api } from '@/lib/api';
 import { ROLE_LABELS, STAFF_ROLES, type DirectoryUser, type Paged, type UserRole } from '@/lib/types';
@@ -28,6 +30,17 @@ const ROLE_HELP: Record<UserRole, string> = {
 };
 
 export default function PeoplePage() {
+  return (
+    <RequirePermission anyOf={['users.view']}>
+      <PrivateGate area="people">
+        <People />
+      </PrivateGate>
+    </RequirePermission>
+  );
+}
+
+function People() {
+  const confirm = useConfirm();
   const { user: me, can } = useAuth();
   const [people, setPeople] = useState<DirectoryUser[] | null>(null);
   const [role, setRole] = useState('');
@@ -60,6 +73,59 @@ export default function PeoplePage() {
     }
   }
 
+  async function changeRole(person: DirectoryUser, next: UserRole) {
+    const toStaff = STAFF_ROLES.includes(next as never);
+    const yes = await confirm({
+      title: `Change ${person.name} to ${ROLE_LABELS[next]}?`,
+      body: (
+        <>
+          <p>They will be signed out everywhere, and their new role applies when they sign in again.</p>
+          {toStaff ? (
+            <p>
+              <strong>{ROLE_LABELS[next]} can open the staff area:</strong> {ROLE_HELP[next]}
+            </p>
+          ) : null}
+        </>
+      ),
+      confirmLabel: `Make them ${ROLE_LABELS[next]}`,
+      danger: toStaff,
+      // An admin can see and change everything, so a slip of the mouse isn't enough.
+      typeToConfirm: next === 'admin' ? person.name : undefined,
+    });
+    if (yes) void update(person, { role: next });
+  }
+
+  async function changeLessons(person: DirectoryUser, next: boolean) {
+    const yes = await confirm({
+      title: next ? `Let ${person.name} take lessons too?` : `Remove ${person.name}’s student side?`,
+      body: (
+        <p>
+          {next ? 'Their dashboard will show a student side.' : 'Their lessons stay, but their dashboard won’t show them.'}{' '}
+          They will be signed out.
+        </p>
+      ),
+      confirmLabel: next ? 'Let them take lessons' : 'Remove student side',
+      danger: !next,
+    });
+    if (yes) void update(person, { alsoStudent: next });
+  }
+
+  async function changeActive(person: DirectoryUser) {
+    const yes = await confirm({
+      title: `${person.active ? 'Deactivate' : 'Reactivate'} ${person.name}?`,
+      body: (
+        <p>
+          {person.active
+            ? 'They are signed out and can’t sign in until you reactivate them. Nothing is deleted, and any lessons stay matched.'
+            : 'They can sign in again with the password they had.'}
+        </p>
+      ),
+      confirmLabel: person.active ? 'Deactivate' : 'Reactivate',
+      danger: person.active,
+    });
+    if (yes) void update(person, { active: !person.active });
+  }
+
   function roleOptions(person: DirectoryUser): UserRole[] {
     if (canGiveStaffRoles) return Object.keys(ROLE_LABELS) as UserRole[];
     // Without roles.manage you can only move people between student and mentor.
@@ -67,7 +133,7 @@ export default function PeoplePage() {
   }
 
   return (
-    <RequirePermission anyOf={['users.view']}>
+    <>
       <DashboardHeading
         title="People & roles"
         description="Everyone with an account. Changing someone’s role signs them out everywhere so the change applies straight away."
@@ -149,12 +215,7 @@ export default function PeoplePage() {
                         <Select
                           aria-label={`Role for ${person.name}`}
                           value={person.role}
-                          onChange={(e) => {
-                            const next = e.target.value as UserRole;
-                            if (window.confirm(`Change ${person.name} to ${ROLE_LABELS[next]}? They will be signed out.`)) {
-                              void update(person, { role: next });
-                            }
-                          }}
+                          onChange={(e) => changeRole(person, e.target.value as UserRole)}
                         >
                           {roleOptions(person).map((entry) => (
                             <option key={entry} value={entry}>{ROLE_LABELS[entry]}</option>
@@ -176,13 +237,7 @@ export default function PeoplePage() {
                             type="checkbox"
                             className="size-4 accent-navy"
                             checked={Boolean(person.alsoStudent)}
-                            onChange={(e) => {
-                              const next = e.target.checked;
-                              const message = next
-                                ? `Let ${person.name} take lessons too? Their dashboard will show a student side. They will be signed out.`
-                                : `Remove ${person.name}'s student side? Their lessons stay, but their dashboard won't show them. They will be signed out.`;
-                              if (window.confirm(message)) void update(person, { alsoStudent: next });
-                            }}
+                            onChange={(e) => changeLessons(person, e.target.checked)}
                           />
                           {person.alsoStudent ? 'Yes' : 'No'}
                         </label>
@@ -195,10 +250,7 @@ export default function PeoplePage() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => {
-                              const verb = person.active ? 'Deactivate' : 'Reactivate';
-                              if (window.confirm(`${verb} ${person.name}?`)) void update(person, { active: !person.active });
-                            }}
+                            onClick={() => changeActive(person)}
                           >
                             {person.active ? 'Deactivate' : 'Reactivate'}
                           </Button>
@@ -212,6 +264,6 @@ export default function PeoplePage() {
           </table>
         </Card>
       )}
-    </RequirePermission>
+    </>
   );
 }

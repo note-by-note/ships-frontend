@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { RequirePermission } from '@/components/layout/admin-guard';
 import { DashboardHeading } from '@/components/layout/dashboard-shell';
+import { PrivateGate } from '@/components/layout/private-gate';
 import { MessageTabs } from '@/components/layout/staff-shell';
 import { Alert, Badge, Button, Spinner } from '@/components/ui';
 import { TextArea } from '@/components/ui/fields';
@@ -44,6 +45,17 @@ function when(iso: string) {
 }
 
 export default function ReportsPage() {
+  return (
+    <RequirePermission anyOf={['messages.review']}>
+      <MessageTabs />
+      <PrivateGate area="reports">
+        <Reports />
+      </PrivateGate>
+    </RequirePermission>
+  );
+}
+
+function Reports() {
   const [reports, setReports] = useState<ConcernReport[] | null>(null);
   const [reportedMessages, setReportedMessages] = useState(0);
   const [includeTest, setIncludeTest] = useState(false);
@@ -65,8 +77,7 @@ export default function ReportsPage() {
   const closed = (reports ?? []).filter((report) => report.resolvedAt);
 
   return (
-    <RequirePermission anyOf={['messages.review']}>
-      <MessageTabs />
+    <>
       <DashboardHeading
         title="Reports"
         description="Concerns people raised about a mentor page, their lessons, a shared file, or anything else. The person reported is never told who raised it."
@@ -114,7 +125,7 @@ export default function ReportsPage() {
           ) : null}
         </div>
       )}
-    </RequirePermission>
+    </>
   );
 }
 

@@ -6,12 +6,24 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { RequirePermission } from '@/components/layout/admin-guard';
 import { DashboardHeading } from '@/components/layout/dashboard-shell';
+import { PrivateGate } from '@/components/layout/private-gate';
 import { MessageTabs } from '@/components/layout/staff-shell';
 import { Alert, Badge, Spinner } from '@/components/ui';
 import { ApiError, api } from '@/lib/api';
 import type { ReviewedConversation } from '@/lib/types';
 
 export default function MessageReviewPage() {
+  return (
+    <RequirePermission anyOf={['messages.review']}>
+      <MessageTabs />
+      <PrivateGate area="messages">
+        <Conversations />
+      </PrivateGate>
+    </RequirePermission>
+  );
+}
+
+function Conversations() {
   const [rows, setRows] = useState<ReviewedConversation[] | null>(null);
   const [includeTest, setIncludeTest] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,8 +36,7 @@ export default function MessageReviewPage() {
   }, [includeTest]);
 
   return (
-    <RequirePermission anyOf={['messages.review']}>
-      <MessageTabs />
+    <>
       <DashboardHeading
         title="Messages"
         description="Read-only access to mentor and student conversations, so staff can act on reports and check on students. Mentors and students are told staff can see their messages."
@@ -62,6 +73,6 @@ export default function MessageReviewPage() {
           ))}
         </ul>
       )}
-    </RequirePermission>
+    </>
   );
 }

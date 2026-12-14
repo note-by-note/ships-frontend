@@ -6,6 +6,7 @@ import { SiteAnalytics } from '@/components/layout/site-analytics';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TestModeBanner } from '@/components/layout/test-mode-banner';
+import { ConfirmProvider } from '@/components/ui/confirm';
 import './globals.css';
 
 // Type from the Figma design: Playfair Display for headings, Inter for text.
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <SiteHeader />
           <TestModeBanner />
           <main id="main" className="flex-1">
-            {children}
+            <ConfirmProvider>{children}</ConfirmProvider>
           </main>
           <SiteFooter />
         </AuthProvider>

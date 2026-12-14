@@ -9,7 +9,7 @@ import { DashboardHeading, Panel } from '@/components/layout/dashboard-shell';
 import { Icon } from '@/components/public/marketing';
 import { Alert, Spinner, cx } from '@/components/ui';
 import { api } from '@/lib/api';
-import { ROLE_LABELS, type Permission, type StaffOverview } from '@/lib/types';
+import { ROLE_LABELS, type Permission, type PrivateStatus, type StaffOverview } from '@/lib/types';
 
 // The staff home: what needs someone now, announcements and dates for the
 // volunteers, then the numbers at a glance.
@@ -42,6 +42,7 @@ export default function StaffOverviewPage() {
 
       {overview ? (
         <div className="flex max-w-4xl flex-col gap-6">
+          {can('access.manage') ? <PrivatePasswordReminder /> : null}
           <NeedsAttention overview={overview} can={can} />
           <div className="grid gap-6 lg:grid-cols-2 [&>*:only-child]:lg:col-span-2">
             <AnnouncementsPanel loaded={notices} href="/admin/announcements" />
@@ -71,26 +72,49 @@ export default function StaffOverviewPage() {
   );
 }
 
+/** For admins, until a private password is set. */
+function PrivatePasswordReminder() {
+  const [needed, setNeeded] = useState(false);
+  useEffect(() => {
+    api
+      .get<{ data: PrivateStatus }>('/access/private')
+      .then((body) => setNeeded(!body.data.passwordSet))
+      .catch(() => undefined);
+  }, []);
+  if (!needed) return null;
+  return (
+    <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
+      Reports, conversations and applications can ask for an extra password.{' '}
+      <Link href="/admin/access" className="font-semibold underline underline-offset-2">
+        Set the private password
+      </Link>
+    </p>
+  );
+}
+
 function NeedsAttention({ overview, can }: { overview: StaffOverview; can: (permission: Permission) => boolean }) {
-  const waiting = overview.waiting ?? { photos: 0, hours: 0, reports: 0, toMatch: 0 };
-  const rows = [
-    { count: waiting.reports, label: ['report to look at', 'reports to look at'], href: '/admin/reports', permission: 'messages.review' as Permission, urgent: true },
-    { count: overview.applications.byStatus.submitted ?? 0, label: ['application to review', 'applications to review'], href: '/admin/applications', permission: 'applications.review' as Permission, urgent: false },
-    { count: waiting.toMatch ?? 0, label: ['student waiting for a mentor', 'students waiting for a mentor'], href: '/admin/matching', permission: 'applications.review' as Permission, urgent: false },
-    { count: waiting.photos, label: ['mentor photo to approve', 'mentor photos to approve'], href: '/admin/photos', permission: 'mentors.manage' as Permission, urgent: false },
-    { count: waiting.hours, label: ['hours entry to approve', 'hours entries to approve'], href: '/admin/hours', permission: 'hours.approve' as Permission, urgent: false },
-  ].filter((row) => row.count > 0 && can(row.permission));
+  const waiting = overview.waiting ?? { photos: 0, hours: 0, reports: 0, toMatch: 0, contact: 0 };
+  // No permission on contact messages: the API sends 0 to anyone not chosen to see them.
+  const rows: { count: number; label: [string, string]; href: string; permission?: Permission; urgent: boolean }[] = [
+    { count: waiting.reports, label: ['report to look at', 'reports to look at'], href: '/admin/reports', permission: 'messages.review', urgent: true },
+    { count: overview.applications.byStatus.submitted ?? 0, label: ['application to review', 'applications to review'], href: '/admin/applications', permission: 'applications.review', urgent: false },
+    { count: waiting.toMatch ?? 0, label: ['student waiting for a mentor', 'students waiting for a mentor'], href: '/admin/matching', permission: 'applications.review', urgent: false },
+    { count: waiting.photos, label: ['mentor photo to approve', 'mentor photos to approve'], href: '/admin/photos', permission: 'mentors.manage', urgent: false },
+    { count: waiting.hours, label: ['hours entry to approve', 'hours entries to approve'], href: '/admin/hours', permission: 'hours.approve', urgent: false },
+    { count: waiting.contact ?? 0, label: ['contact message to answer', 'contact messages to answer'], href: '/admin/contact', urgent: false },
+  ];
+  const shown = rows.filter((row) => row.count > 0 && (!row.permission || can(row.permission)));
 
   return (
     <Panel title="Needs attention">
-      {!rows.length ? (
+      {!shown.length ? (
         <p className="flex items-center gap-2 text-sm text-ok">
           <Icon name="check" className="size-4" />
           You’re all caught up.
         </p>
       ) : (
         <ul className="divide-y divide-line">
-          {rows.map((row) => (
+          {shown.map((row) => (
             <li key={row.href}>
               <Link href={row.href} className="group flex items-center gap-4 py-3">
                 <span

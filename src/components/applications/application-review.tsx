@@ -12,6 +12,7 @@ import { ApiError, api } from '@/lib/api';
 import type { ApplicationDetail } from '@/lib/types';
 import { formatAnswer } from './application-wizard';
 import { Alert, Button, Card, PageHeader, Spinner, StatusBadge, cx, humanize } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { TextArea } from '../ui/fields';
 
 /** The language a parent read the consent page in, when it wasn't English. */
@@ -24,7 +25,24 @@ const DECISIONS = [
   { value: 'rejected', label: 'Reject', tone: 'danger' as const },
 ];
 
+/** Decisions the applicant is emailed about, so they're checked first. */
+const DECISION_CONFIRM: Record<string, { verb: string; effect: string }> = {
+  accepted: {
+    verb: 'Accept',
+    effect: 'They get an email saying they’re accepted, and their next steps open up. You can’t take the email back.',
+  },
+  waitlisted: {
+    verb: 'Waitlist',
+    effect: 'They get an email saying they’re on the waitlist. You can’t take the email back.',
+  },
+  rejected: {
+    verb: 'Reject',
+    effect: 'They get an email saying they weren’t accepted this time. You can’t take the email back.',
+  },
+};
+
 export function ApplicationReview({ id }: { id: string }) {
+  const confirm = useConfirm();
   const [application, setApplication] = useState<ApplicationDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,6 +67,16 @@ export function ApplicationReview({ id }: { id: string }) {
 
   async function decide(status: string) {
     if (!application) return;
+    const words = DECISION_CONFIRM[status];
+    if (words) {
+      const yes = await confirm({
+        title: `${words.verb} ${application.applicantName || 'this applicant'}?`,
+        body: <p>{words.effect}</p>,
+        confirmLabel: `${words.verb} and email them`,
+        danger: status === 'rejected',
+      });
+      if (!yes) return;
+    }
     setBusy(status);
     setError(null);
 

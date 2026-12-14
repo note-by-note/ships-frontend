@@ -23,6 +23,9 @@ has to include `http://localhost:3000`, or the browser refuses every request.
 | The contact email, Formspree form or Google Analytics ID | `src/lib/site.ts` |
 | The Code of Conduct, Terms, Privacy Policy or parent consent text | `src/content/policies/en.tsx`, then the same change in `es.tsx`, `fr.tsx` and `zh.tsx` |
 | The site header or footer | `src/components/layout/site-header.tsx`, `site-footer.tsx` |
+| "Are you sure?" questions | `useConfirm()` from `src/components/ui/confirm.tsx` |
+| Which staff pages ask for the private password | Staff area → Privacy & access (pages use `src/components/layout/private-gate.tsx`) |
+| Where the contact and partner forms send | `src/lib/contact.ts` |
 | The sidebar links in the dashboards | `src/components/layout/member-shell.tsx` (students and mentors), `staff-shell.tsx` (staff) |
 | A dashboard page | `src/app/dashboard/<page name>/page.tsx` |
 | A staff area page | `src/app/admin/<page name>/page.tsx` |

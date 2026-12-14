@@ -1,11 +1,12 @@
 'use client';
 
 // The Partners page's sign-up form, for schools, music programs, music
-// teachers and community organizations. Like the contact form, it goes to
-// Formspree, which forwards it to the team's inbox; nothing is stored by our
-// API. It only appears once SITE.formspreeFormId is set.
+// teachers and community organizations. Like the contact form, it's emailed
+// to the team by Formspree and shows in the staff area (lib/contact.ts). It
+// only appears once SITE.formspreeFormId is set.
 
 import { useState, type FormEvent } from 'react';
+import { sendContact } from '@/lib/contact';
 import { SITE } from '@/lib/site';
 import { Button } from '../ui';
 import { ChoiceGroup, Field, Select, TextArea, TextInput } from '../ui/fields';
@@ -43,28 +44,19 @@ export function PartnerForm() {
     setStatus('sending');
     setError(null);
     try {
-      const response = await fetch(`https://formspree.io/f/${SITE.formspreeFormId}`, {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          topic: 'Schools and partners',
-          kind,
-          organization: organization.trim(),
-          name: name.trim(),
-          role: role.trim(),
-          email: email.trim(),
-          place: place.trim(),
+      const person = { name: name.trim(), email: email.trim(), message: message.trim() };
+      const partner = { kind, organization: organization.trim(), role: role.trim(), place: place.trim() };
+      const topic = 'Schools and partners';
+      await sendContact(
+        {
+          topic,
+          ...partner,
+          ...person,
           ways: ways.join('; ') || 'Not sure yet',
-          message: message.trim(),
-          _subject: `Note by Note partner sign-up: ${organization.trim()} (${kind})`,
-          // Formspree's spam trap: people never see or fill this field.
-          _gotcha: trap,
-        }),
-      });
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as { errors?: { message: string }[] } | null;
-        throw new Error(body?.errors?.map((entry) => entry.message).join(' ') || 'That didn’t send.');
-      }
+          _subject: `Note by Note partner sign-up: ${partner.organization} (${kind})`,
+        },
+        { kind: 'partner', topic, ...person, partner: { ...partner, ways }, trap },
+      );
       setStatus('sent');
     } catch (err) {
       setStatus('error');
@@ -175,7 +167,7 @@ export function PartnerForm() {
         <Button type="submit" size="lg" disabled={status === 'sending'}>
           {status === 'sending' ? 'Sending…' : 'Send'}
         </Button>
-        <p className="text-xs text-navy/60">Sent through Formspree to the Note by Note team.</p>
+        <p className="text-xs text-navy/60">This goes to the Note by Note team.</p>
       </div>
     </form>
   );

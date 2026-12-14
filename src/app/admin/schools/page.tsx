@@ -9,11 +9,13 @@ import { RequirePermission } from '@/components/layout/admin-guard';
 import { DashboardHeading, Panel } from '@/components/layout/dashboard-shell';
 import { FormTabs } from '@/components/layout/staff-shell';
 import { Alert, Badge, Button, Spinner } from '@/components/ui';
+import { useConfirm } from '@/components/ui/confirm';
 import { TextInput } from '@/components/ui/fields';
 import { ApiError, api } from '@/lib/api';
 import type { PartnerSchool } from '@/lib/types';
 
 export default function PartnerSchoolsPage() {
+  const confirm = useConfirm();
   const [schools, setSchools] = useState<PartnerSchool[] | null>(null);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +56,17 @@ export default function PartnerSchoolsPage() {
     }
   }
 
+  async function toggle(school: PartnerSchool) {
+    const yes =
+      !school.active ||
+      (await confirm({
+        title: `Turn off ${school.name}?`,
+        body: <p>New applicants can’t choose it any more. Past answers stay as they were, and you can turn it back on.</p>,
+        confirmLabel: 'Turn off',
+      }));
+    if (yes) void update(school, { active: !school.active });
+  }
+
   function rename(school: PartnerSchool) {
     const next = window.prompt('New name for this school', school.name);
     if (next && next.trim() && next.trim() !== school.name) void update(school, { name: next.trim() });
@@ -90,7 +103,7 @@ export default function PartnerSchoolsPage() {
                     <Button size="sm" variant="ghost" onClick={() => rename(school)}>
                       Rename
                     </Button>
-                    <Button size="sm" variant="secondary" onClick={() => update(school, { active: !school.active })}>
+                    <Button size="sm" variant="secondary" onClick={() => toggle(school)}>
                       {school.active ? 'Turn off' : 'Turn on'}
                     </Button>
                   </span>

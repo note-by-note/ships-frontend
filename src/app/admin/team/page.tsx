@@ -11,6 +11,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { DashboardHeading } from '@/components/layout/dashboard-shell';
 import { squareJpeg } from '@/components/dashboard/photo-uploader';
 import { Alert, Button, Spinner } from '@/components/ui';
+import { useConfirm } from '@/components/ui/confirm';
 import { Field, TextArea, TextInput } from '@/components/ui/fields';
 import { ApiError, api } from '@/lib/api';
 import type { TeamMember } from '@/lib/types';
@@ -20,6 +21,7 @@ function message(err: unknown, fallback: string) {
 }
 
 export default function TeamPageEditor() {
+  const confirm = useConfirm();
   const [members, setMembers] = useState<TeamMember[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -50,7 +52,13 @@ export default function TeamPageEditor() {
   }
 
   async function remove(member: TeamMember) {
-    if (!window.confirm(`Remove ${member.name} from the About page?`)) return;
+    const yes = await confirm({
+      title: `Remove ${member.name} from the About page?`,
+      body: <p>Their words and picture are deleted. Their account, if they have one, isn’t affected.</p>,
+      confirmLabel: 'Remove',
+      danger: true,
+    });
+    if (!yes) return;
     try {
       await api.delete(`/team/${member.id}`);
       load();
@@ -156,6 +164,7 @@ export default function TeamPageEditor() {
 }
 
 function MemberForm({ member, onCancel, onSaved }: { member?: TeamMember; onCancel: () => void; onSaved: () => void }) {
+  const confirm = useConfirm();
   const [name, setName] = useState(member?.name ?? '');
   const [role, setRole] = useState(member?.role ?? '');
   const [about, setAbout] = useState(member?.about ?? '');
@@ -170,6 +179,13 @@ function MemberForm({ member, onCancel, onSaved }: { member?: TeamMember; onCanc
 
   async function removePicture() {
     if (!member) return;
+    const yes = await confirm({
+      title: 'Remove this picture?',
+      body: <p>It’s deleted straight away, and their initials show instead.</p>,
+      confirmLabel: 'Remove picture',
+      danger: true,
+    });
+    if (!yes) return;
     try {
       const body = await api.delete<{ data: TeamMember }>(`/team/${member.id}/photo`);
       setPhotoPath(body.data.photoPath);

@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { use, useCallback, useEffect, useState } from 'react';
 import { RequirePermission } from '@/components/layout/admin-guard';
 import { DashboardHeading } from '@/components/layout/dashboard-shell';
+import { PrivateGate } from '@/components/layout/private-gate';
 import { Alert, Button, Spinner, cx } from '@/components/ui';
+import { useConfirm } from '@/components/ui/confirm';
 import { ApiError, api } from '@/lib/api';
 import type { ChatMessage } from '@/lib/types';
 
@@ -19,6 +21,20 @@ interface ReviewThread {
 
 export default function MessageReviewThreadPage({ params }: { params: Promise<{ pairingId: string }> }) {
   const { pairingId } = use(params);
+  return (
+    <RequirePermission anyOf={['messages.review']}>
+      <Link href="/admin/messages" className="mb-4 inline-block text-sm text-navy/70 hover:underline">
+        ← All conversations
+      </Link>
+      <PrivateGate area="messages">
+        <Conversation pairingId={pairingId} />
+      </PrivateGate>
+    </RequirePermission>
+  );
+}
+
+function Conversation({ pairingId }: { pairingId: string }) {
+  const confirm = useConfirm();
   const [thread, setThread] = useState<ReviewThread | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,6 +48,12 @@ export default function MessageReviewThreadPage({ params }: { params: Promise<{ 
   useEffect(load, [load]);
 
   async function resolve(message: ChatMessage) {
+    const yes = await confirm({
+      title: 'Mark this report as handled?',
+      body: <p>It stops showing as waiting for everyone on the team. The message and the report are kept.</p>,
+      confirmLabel: 'Mark as handled',
+    });
+    if (!yes) return;
     try {
       await api.post(`/messages/review/${pairingId}/${message.id}/resolve`);
       load();
@@ -41,10 +63,7 @@ export default function MessageReviewThreadPage({ params }: { params: Promise<{ 
   }
 
   return (
-    <RequirePermission anyOf={['messages.review']}>
-      <Link href="/admin/messages" className="mb-4 inline-block text-sm text-navy/70 hover:underline">
-        ← All conversations
-      </Link>
+    <>
       {error ? <Alert>{error}</Alert> : null}
       {!thread ? (
         <Spinner />
@@ -87,6 +106,6 @@ export default function MessageReviewThreadPage({ params }: { params: Promise<{ 
           </ol>
         </>
       )}
-    </RequirePermission>
+    </>
   );
 }

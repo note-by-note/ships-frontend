@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ApiError, api } from '@/lib/api';
 import type { ApplicationForm, FormKind, FormListing, Paged } from '@/lib/types';
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Spinner, StatusBadge, humanize } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { Field, Select, TextInput } from '../ui/fields';
 
 const KINDS: { value: FormKind; label: string }[] = [
@@ -25,6 +26,7 @@ function slugify(value: string): string {
 
 export function FormsList() {
   const router = useRouter();
+  const confirm = useConfirm();
   const [forms, setForms] = useState<FormListing[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -45,6 +47,20 @@ export function FormsList() {
 
   /** Open = published, closed = closed. Opening a draft publishes it. */
   async function setOpen(form: FormListing, open: boolean) {
+    const yes = await confirm(
+      open
+        ? {
+            title: `Open “${form.title}”?`,
+            body: <p>People can apply with it straight away.</p>,
+            confirmLabel: 'Open form',
+          }
+        : {
+            title: `Close “${form.title}”?`,
+            body: <p>Nobody can start or send an application until you open it again. Ones already sent aren’t affected.</p>,
+            confirmLabel: 'Close form',
+          },
+    );
+    if (!yes) return;
     setSwitching(form.slug);
     setError(null);
     try {
@@ -59,7 +75,19 @@ export function FormsList() {
 
   async function closeAll() {
     const open = (forms ?? []).filter((form) => form.status === 'published');
-    if (!open.length || !window.confirm(`Stop accepting applications on ${open.length} form${open.length === 1 ? '' : 's'}?`)) return;
+    if (!open.length) return;
+    const yes = await confirm({
+      title: 'Close all applications?',
+      body: (
+        <p>
+          {open.length === 1 ? '1 form stops' : `${open.length} forms stop`} accepting applications until you open{' '}
+          {open.length === 1 ? 'it' : 'them'} again.
+        </p>
+      ),
+      confirmLabel: 'Close all',
+      danger: true,
+    });
+    if (!yes) return;
     setSwitching('all');
     setError(null);
     try {

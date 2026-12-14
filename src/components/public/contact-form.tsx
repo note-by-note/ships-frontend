@@ -1,10 +1,11 @@
 'use client';
 
-// The contact page's message form. Messages go to Formspree, which forwards
-// them to the team's inbox; nothing is stored by our API. It only appears once
-// SITE.formspreeFormId is set, so the page never shows a form that goes nowhere.
+// The contact page's message form. Messages are emailed to the team by
+// Formspree and show in the staff area under Contact messages (lib/contact.ts).
+// It only appears once SITE.formspreeFormId is set.
 
 import { useState, type FormEvent } from 'react';
+import { sendContact } from '@/lib/contact';
 import { SITE } from '@/lib/site';
 import { Button } from '../ui';
 import { Field, Select, TextArea, TextInput } from '../ui/fields';
@@ -30,23 +31,11 @@ export function ContactForm() {
     setStatus('sending');
     setError(null);
     try {
-      const response = await fetch(`https://formspree.io/f/${SITE.formspreeFormId}`, {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          topic,
-          message: message.trim(),
-          _subject: `Note by Note contact form: ${topic || 'General'}`,
-          // Formspree's spam trap: people never see or fill this field.
-          _gotcha: trap,
-        }),
-      });
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as { errors?: { message: string }[] } | null;
-        throw new Error(body?.errors?.map((entry) => entry.message).join(' ') || 'That didn’t send.');
-      }
+      const values = { name: name.trim(), email: email.trim(), topic, message: message.trim() };
+      await sendContact(
+        { ...values, _subject: `Note by Note contact form: ${topic || 'General'}` },
+        { kind: 'contact', ...values, trap },
+      );
       setStatus('sent');
     } catch (err) {
       setStatus('error');
@@ -137,7 +126,7 @@ export function ContactForm() {
         <Button type="submit" size="lg" disabled={status === 'sending'}>
           {status === 'sending' ? 'Sending…' : 'Send message'}
         </Button>
-        <p className="text-xs text-navy/60">Sent through Formspree to the Note by Note team.</p>
+        <p className="text-xs text-navy/60">This goes to the Note by Note team.</p>
       </div>
     </form>
   );

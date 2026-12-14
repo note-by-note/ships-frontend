@@ -10,6 +10,7 @@ import type { HoursEntry, Pairing } from '@/lib/types';
 import { useAuth } from '../account/auth-provider';
 import { StatTile } from '../layout/dashboard-shell';
 import { Alert, Badge, Button, Spinner } from '../ui';
+import { useConfirm } from '../ui/confirm';
 import { Field, Select, TextArea, TextInput } from '../ui/fields';
 
 export function formatMinutes(minutes: number): string {
@@ -28,6 +29,7 @@ const STATUS_TONE = { pending: 'warn', approved: 'ok', declined: 'danger' } as c
 const STATUS_LABEL = { pending: 'Waiting for approval', approved: 'Approved', declined: 'Not approved' } as const;
 
 export function HoursLog({ summaryHref, mentor }: { summaryHref: string; mentor: boolean }) {
+  const confirm = useConfirm();
   const [entries, setEntries] = useState<HoursEntry[] | null>(null);
   const [totals, setTotals] = useState({ approvedMinutes: 0, pendingMinutes: 0 });
   const [activities, setActivities] = useState<string[]>([]);
@@ -55,7 +57,13 @@ export function HoursLog({ summaryHref, mentor }: { summaryHref: string; mentor:
   if (!entries) return <Spinner label="Loading your hours" />;
 
   async function remove(entry: HoursEntry) {
-    if (!window.confirm(`Remove ${formatMinutes(entry.minutes)} on ${entry.date}?`)) return;
+    const yes = await confirm({
+      title: 'Remove these hours?',
+      body: <p>{formatMinutes(entry.minutes)} on {entry.date} will no longer count toward your total.</p>,
+      confirmLabel: 'Remove hours',
+      danger: true,
+    });
+    if (!yes) return;
     try {
       await api.delete(`/hours/${entry.id}`);
       load();
