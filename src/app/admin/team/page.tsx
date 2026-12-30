@@ -1,6 +1,7 @@
 'use client';
 
-// "Meet the team" on the About page, edited here: add people, change their
+// What the public site shows. Admins change the home page video here. Below it
+// is "Meet the team" on the About page: add people, change their
 // words or picture, put them in order, remove them. Pictures are optional;
 // without one the About page shows their initials.
 
@@ -9,6 +10,8 @@ import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } fr
 import { RequirePermission } from '@/components/layout/admin-guard';
 import { Avatar } from '@/components/ui/avatar';
 import { DashboardHeading } from '@/components/layout/dashboard-shell';
+import { useAuth } from '@/components/account/auth-provider';
+import { HomeVideoPanel } from '@/components/dashboard/home-video-panel';
 import { squareJpeg } from '@/components/dashboard/photo-uploader';
 import { Alert, Button, Spinner } from '@/components/ui';
 import { useConfirm } from '@/components/ui/confirm';
@@ -21,6 +24,7 @@ function message(err: unknown, fallback: string) {
 }
 
 export default function TeamPageEditor() {
+  const { can } = useAuth();
   const confirm = useConfirm();
   const [members, setMembers] = useState<TeamMember[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,20 +73,23 @@ export default function TeamPageEditor() {
 
   return (
     <RequirePermission anyOf={['team.manage']}>
-      <DashboardHeading
-        title="Team page"
-        description="The people shown under “Meet the team” on the About page, in this order."
-        actions={
-          <>
+      <DashboardHeading title="Website" description="Parts of the public website you can change yourself." />
+
+      <div className="flex max-w-3xl flex-col gap-4">
+        {can('homeVideo.manage') ? <HomeVideoPanel /> : null}
+
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-bold text-navy">Meet the team</h2>
+            <p className="text-sm text-ink-soft">The people shown on the About page, in this order.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <Link href="/about" target="_blank" className="rounded-lg border border-line-strong bg-white px-4 py-2 text-sm font-medium text-navy hover:bg-paper">
               View About page
             </Link>
             {!adding ? <Button onClick={() => setAdding(true)}>Add a person</Button> : null}
-          </>
-        }
-      />
-
-      <div className="flex max-w-3xl flex-col gap-4">
+          </div>
+        </div>
         {error ? <Alert>{error}</Alert> : null}
 
         {adding ? (

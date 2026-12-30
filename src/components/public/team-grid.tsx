@@ -1,7 +1,7 @@
 'use client';
 
 // "Meet the team" on the About page: one polaroid per person, from the team
-// staff edit in the staff area (Team page). A picture is optional; without one
+// staff edit in the staff area (Website). A picture is optional; without one
 // the polaroid shows their initials on a colour from the site's palette.
 
 import { useEffect, useState } from 'react';

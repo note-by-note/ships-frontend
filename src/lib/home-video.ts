@@ -1,4 +1,4 @@
-// The home page's video, chosen by an admin (Staff area → Home page video).
+// The home page's video, chosen by an admin (Staff area → Website).
 // Runs on the server, when the home page is built or refreshed.
 
 import type { HomeVideo } from './types';

@@ -1,12 +1,11 @@
 'use client';
 
-// Admins only: the video at the top of the home page. Paste a YouTube link to
-// change it, or remove it to bring the drawings back.
+// Admins only, in the staff area under Website: the video at the top of the
+// home page. Paste a YouTube link to change it, or remove it to bring the
+// drawings back.
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { RequirePermission } from '@/components/layout/admin-guard';
-import { DashboardHeading, Panel } from '@/components/layout/dashboard-shell';
-import { YouTubeVideo } from '@/components/public/youtube-video';
+import { Panel } from '@/components/layout/dashboard-shell';
 import { Alert, Button, Spinner } from '@/components/ui';
 import { useConfirm } from '@/components/ui/confirm';
 import { Field, TextInput } from '@/components/ui/fields';
@@ -16,9 +15,15 @@ import type { HomeVideoSettings } from '@/lib/types';
 const youtubeLink = (settings: HomeVideoSettings) =>
   settings.video ? `https://www.youtube.com/shorts/${settings.video.youtubeId}` : '';
 
-export default function HomeVideoPage() {
+export function HomeVideoPanel() {
+  const confirm = useConfirm();
   const [settings, setSettings] = useState<HomeVideoSettings | null>(null);
+  const [open, setOpen] = useState(false);
+  const [youtube, setYoutube] = useState('');
+  const [instagram, setInstagram] = useState('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     api
@@ -27,23 +32,19 @@ export default function HomeVideoPage() {
       .catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'We couldn’t load the video.'));
   }, []);
 
-  return (
-    <RequirePermission anyOf={['homeVideo.manage']}>
-      <DashboardHeading title="Home page video" description="The video that plays when someone opens the website." />
-      {error ? <Alert>{error}</Alert> : null}
-      {!settings && !error ? <Spinner /> : null}
-      {settings ? <Editor settings={settings} onSaved={setSettings} /> : null}
-    </RequirePermission>
-  );
-}
+  function edit() {
+    if (!settings) return;
+    setYoutube(youtubeLink(settings));
+    setInstagram(settings.video?.instagramUrl ?? '');
+    setError(null);
+    setNotice(null);
+    setOpen(true);
+  }
 
-function Editor({ settings, onSaved }: { settings: HomeVideoSettings; onSaved: (next: HomeVideoSettings) => void }) {
-  const confirm = useConfirm();
-  const [youtube, setYoutube] = useState(youtubeLink(settings));
-  const [instagram, setInstagram] = useState(settings.video?.instagramUrl ?? '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  function cancel() {
+    setError(null);
+    setOpen(false);
+  }
 
   async function send(youtubeUrl: string, instagramUrl: string, done: string) {
     setBusy(true);
@@ -51,9 +52,8 @@ function Editor({ settings, onSaved }: { settings: HomeVideoSettings; onSaved: (
     setNotice(null);
     try {
       const body = await api.put<{ data: HomeVideoSettings }>('/site/home-video', { youtubeUrl, instagramUrl });
-      onSaved(body.data);
-      setYoutube(youtubeLink(body.data));
-      setInstagram(body.data.video?.instagramUrl ?? '');
+      setSettings(body.data);
+      setOpen(false);
       setNotice(done);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'That didn’t save.');
@@ -88,8 +88,40 @@ function Editor({ settings, onSaved }: { settings: HomeVideoSettings; onSaved: (
   }
 
   return (
-    <div className="grid max-w-4xl items-start gap-6 lg:grid-cols-[1fr_260px]">
-      <Panel title="Change the video">
+    <Panel
+      title="Home page video"
+      action={
+        settings && !open ? (
+          <Button size="sm" variant="secondary" onClick={edit}>
+            {settings.video ? 'Change' : 'Add a video'}
+          </Button>
+        ) : null
+      }
+    >
+      {!settings && !error ? <Spinner /> : null}
+      {settings && !open ? (
+        <div className="text-sm">
+          {settings.video ? (
+            <a
+              href={youtubeLink(settings)}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-navy underline underline-offset-2 [overflow-wrap:anywhere]"
+            >
+              {settings.video.title}
+            </a>
+          ) : (
+            <p className="text-ink-soft">No video. The home page shows its drawings.</p>
+          )}
+          {settings.changedAt ? (
+            <p className="mt-1 text-xs text-ink-faint">
+              Last changed {new Date(settings.changedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })} by{' '}
+              {settings.changedByName}.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {open ? (
         <form onSubmit={save} className="flex flex-col gap-5">
           <Field
             label="YouTube link"
@@ -123,37 +155,31 @@ function Editor({ settings, onSaved }: { settings: HomeVideoSettings; onSaved: (
               />
             )}
           </Field>
-          {error ? <Alert>{error}</Alert> : null}
-          {notice ? (
-            <p role="status" className="text-sm text-ok">
-              {notice}
-            </p>
-          ) : null}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={busy || !youtube.trim()}>
               {busy ? 'Saving…' : 'Save'}
             </Button>
-            {settings.video ? (
-              <Button variant="danger" disabled={busy} onClick={remove}>
+            <Button type="button" variant="secondary" disabled={busy} onClick={cancel}>
+              Cancel
+            </Button>
+            {settings?.video ? (
+              <Button type="button" variant="danger" disabled={busy} onClick={remove}>
                 Remove video
               </Button>
             ) : null}
           </div>
-          {settings.changedAt ? (
-            <p className="text-xs text-ink-faint">
-              Last changed {new Date(settings.changedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })} by{' '}
-              {settings.changedByName}.
-            </p>
-          ) : null}
         </form>
-      </Panel>
-      <Panel title="On the site now">
-        {settings.video ? (
-          <YouTubeVideo key={settings.video.youtubeId} id={settings.video.youtubeId} title={settings.video.title} />
-        ) : (
-          <p className="text-sm text-ink-soft">No video. The home page shows its drawings.</p>
-        )}
-      </Panel>
-    </div>
+      ) : null}
+      {error ? (
+        <div className="mt-4">
+          <Alert>{error}</Alert>
+        </div>
+      ) : null}
+      {notice ? (
+        <p role="status" className="mt-3 text-sm text-ok">
+          {notice}
+        </p>
+      ) : null}
+    </Panel>
   );
 }

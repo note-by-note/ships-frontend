@@ -22,7 +22,7 @@ has to include `http://localhost:3000`, or the browser refuses every request.
 | The words on a public page (home, FAQ, About, ...) | `src/app/(public)/<page name>/page.tsx` (the home page is `src/app/(public)/page.tsx`) |
 | The contact email, Formspree form or Google Analytics ID | `src/lib/site.ts` |
 | The Instagram and LinkedIn links | `SOCIAL_LINKS` in `src/lib/site.ts` |
-| The video at the top of the home page | Staff area → Home page video, by pasting a YouTube link (the player is `src/components/public/youtube-video.tsx`) |
+| The video at the top of the home page | Staff area → Website (admins only), by pasting a YouTube link (the player is `src/components/public/youtube-video.tsx`) |
 | The Code of Conduct, Terms, Privacy Policy or parent consent text | `src/content/policies/en.tsx`, then the same change in `es.tsx`, `fr.tsx` and `zh.tsx` |
 | The site header or footer | `src/components/layout/site-header.tsx`, `site-footer.tsx` |
 | "Are you sure?" questions | `useConfirm()` from `src/components/ui/confirm.tsx` |
