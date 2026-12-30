@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactForm } from '@/components/public/contact-form';
-import { ContactEmail, Container, Heading, Icon, IconBadge, Section, StickyNote, type IconName } from '@/components/public/marketing';
+import { ContactEmail, Container, Heading, Icon, IconBadge, Section, SocialButtons, StickyNote, type IconName } from '@/components/public/marketing';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -77,6 +77,8 @@ export default function ContactPage() {
               <p className="mt-4">
                 <ContactEmail className="text-cream" />
               </p>
+              <p className="mt-6 mb-3 text-cream/75">You can also find us on Instagram and LinkedIn.</p>
+              <SocialButtons dark />
             </div>
           </div>
         </Container>

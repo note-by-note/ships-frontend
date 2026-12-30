@@ -227,7 +227,8 @@ export type Permission =
   | 'hours.approve'
   | 'team.manage'
   | 'announcements.manage'
-  | 'access.manage';
+  | 'access.manage'
+  | 'homeVideo.manage';
 
 export const STAFF_ROLES: StaffRole[] = ['admin', 'tech', 'outreach', 'marketing'];
 
@@ -531,6 +532,19 @@ export interface AccessSettings {
   contact: { roles: StaffRole[]; people: string[] };
   private: { passwordSet: boolean; areas: PrivateArea[]; changedAt: string | null; changedByName: string };
   staff: { id: string; name: string; email: string; role: StaffRole }[];
+}
+
+/** The video at the top of the home page. */
+export interface HomeVideo {
+  youtubeId: string;
+  title: string;
+  instagramUrl: string | null;
+}
+
+export interface HomeVideoSettings {
+  video: HomeVideo | null;
+  changedAt: string | null;
+  changedByName: string;
 }
 
 export interface PartnerSchool {

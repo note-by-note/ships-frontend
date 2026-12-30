@@ -323,6 +323,7 @@ export const zh: PolicySet = {
             <li><strong>MongoDB Atlas</strong> 存储我们的数据库，包括上传的照片和文件。</li>
             <li><strong>Google Analytics</strong> 统计访问量。我们关闭了 Google Signals 和广告个性化功能，并从它看到的网址中去掉了任何可能识别你身份的内容。</li>
             <li><strong>Formspree</strong> 通过电子邮件把联系表单和合作表单中的消息发给我们。我们自己的服务器上也会保存一份。</li>
+            <li><strong>YouTube</strong> 播放我们首页上的视频。你的浏览器直接从 YouTube（属于 Google）加载视频，因此 YouTube 会收到你的 IP 地址等信息，并可能在你的浏览器中保存数据。我们使用 YouTube 的隐私增强播放器。</li>
             <li><strong>一个邮件发送服务</strong>负责发送网站的电子邮件，例如课程通知和同意请求。</li>
             <li><strong>你为课程选择的视频通话服务</strong>，例如 Zoom 或 Google Meet，有各自的隐私政策。</li>
             <li><strong>你用来订阅的日历应用</strong>，例如 Google Calendar、Outlook 或 Apple Calendar，会从你的私人日历地址接收你的上课时间、名字和重要日期，并有各自的隐私政策。</li>
@@ -335,7 +336,7 @@ export const zh: PolicySet = {
         body: (
           <>
             <p>为了让你保持登录状态，网站会在你的浏览器存储中保存一个登录密钥。网站还会记住一些小偏好，例如你上次使用的控制面板标签页。退出登录时，该密钥会被删除。</p>
-            <p>Google Analytics 使用 Cookie 来统计访问量。Vercel 的访问统计不使用 Cookie。你可以在浏览器设置中阻止或删除 Cookie，网站仍可正常使用。</p>
+            <p>Google Analytics 使用 Cookie 来统计访问量。Vercel 的访问统计不使用 Cookie。你可以在浏览器设置中阻止或删除 Cookie，网站仍可正常使用。首页上的 YouTube 视频也可能在你的浏览器中保存数据。</p>
           </>
         ),
       },

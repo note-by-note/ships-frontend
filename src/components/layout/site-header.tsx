@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { NAV_LINKS, SITE } from '@/lib/site';
 import { accountHome, sidesOf, useAuth } from '../account/auth-provider';
-import { Icon } from '../public/marketing';
+import { Icon, SocialIcons } from '../public/marketing';
 import { cx } from '../ui';
 
 const MEMBER_LINKS = [
@@ -69,7 +69,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-navy text-cream print:hidden">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 md:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 xl:gap-6 md:px-8">
         <Link href={home} className="inline-flex shrink-0 items-center gap-2 font-display text-xl font-bold">
           <Icon name="music" className="size-5" />
           {SITE.name}
@@ -96,7 +96,9 @@ export function SiteHeader() {
           ) : null}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 xl:ml-0 xl:flex">
+        <SocialIcons className="ml-auto xl:ml-0" />
+
+        <div className="hidden items-center gap-2 xl:flex">
           {loading ? null : user ? (
             <HoverMenu
               label={user.name}
@@ -132,7 +134,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="ml-auto inline-flex size-10 items-center justify-center rounded-full hover:bg-cream/10 xl:hidden"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-cream/10 xl:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}

@@ -522,6 +522,9 @@ export const es: PolicySet = {
               <strong>Formspree</strong> nos envía por correo los mensajes de nuestros formularios de contacto y de colaboración. También guardamos una copia en nuestro propio servidor.
             </li>
             <li>
+              <strong>YouTube</strong> reproduce el video de nuestra página de inicio. Tu navegador lo carga directamente desde YouTube, que forma parte de Google, así que YouTube recibe datos como tu dirección IP y puede guardar datos en tu navegador. Usamos el reproductor de privacidad mejorada de YouTube.
+            </li>
+            <li>
               <strong>Un servicio de envío de correos</strong> envía los correos del sitio, como avisos de clases y
               solicitudes de consentimiento.
             </li>
@@ -548,6 +551,7 @@ export const es: PolicySet = {
             <p>
               Google Analytics usa cookies para contar las visitas. El conteo de visitas de Vercel no usa cookies. Puedes
               bloquear o borrar las cookies en la configuración de tu navegador; el sitio sigue funcionando.
+              El video de YouTube de nuestra página de inicio también puede guardar datos en tu navegador.
             </p>
           </>
         ),

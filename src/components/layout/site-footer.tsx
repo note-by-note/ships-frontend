@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { FOOTER_LINKS, POLICIES, SITE } from '@/lib/site';
-import { ContactEmail, Container, Icon } from '../public/marketing';
+import { ContactEmail, Container, Icon, SocialButtons } from '../public/marketing';
 
 export function SiteFooter() {
   return (
@@ -16,6 +16,7 @@ export function SiteFooter() {
             learn one.
           </p>
           <ContactEmail className="w-max text-cream" />
+          <SocialButtons dark />
         </div>
 
         {FOOTER_LINKS.map((group) => (

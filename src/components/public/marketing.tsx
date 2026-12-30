@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
-import { SITE } from '@/lib/site';
+import { SITE, SOCIAL_LINKS } from '@/lib/site';
 import { SceneArt, type SceneName } from './scene-art';
 
 // Local copy of ui's `cx`: that module is a client module, and a server
@@ -108,6 +108,23 @@ const ICON_PATHS = {
       <circle cx="17" cy="18" r="2" />
     </>
   ),
+  instagram: (
+    <>
+      <rect width="20" height="20" x="2" y="2" rx="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01" />
+    </>
+  ),
+  linkedin: (
+    <>
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </>
+  ),
+  play: <path d="M7 4v16l13-8z" />,
+  pause: <path d="M8 5v14M16 5v14" />,
+  sound: <path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />,
+  muted: <path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6" />,
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
@@ -365,6 +382,53 @@ export function ContactEmail({ className }: { className?: string }) {
     <span className={cx('inline-block rounded-md border border-dashed border-current px-2 py-0.5 text-sm opacity-70', className)}>
       Contact email to be confirmed
     </span>
+  );
+}
+
+/** Instagram and LinkedIn as small round icons, for the header. */
+export function SocialIcons({ className }: { className?: string }) {
+  return (
+    <ul className={cx('flex items-center gap-1', className)}>
+      {SOCIAL_LINKS.map((social) => (
+        <li key={social.name}>
+          <a
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Note by Note on ${social.name} (opens in a new tab)`}
+            title={social.name}
+            className="inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-gold hover:text-navy"
+          >
+            <Icon name={social.icon} className="size-5" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Instagram and LinkedIn as named buttons. `dark` is for navy backgrounds. */
+export function SocialButtons({ dark = false, className }: { dark?: boolean; className?: string }) {
+  return (
+    <ul className={cx('flex flex-wrap gap-3', className)}>
+      {SOCIAL_LINKS.map((social) => (
+        <li key={social.name}>
+          <a
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cx(
+              'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors',
+              dark ? 'bg-gold text-navy hover:bg-cream' : 'bg-navy text-cream hover:bg-coral',
+            )}
+          >
+            <Icon name={social.icon} className="size-5" />
+            {social.name}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 

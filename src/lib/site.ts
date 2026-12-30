@@ -21,6 +21,22 @@ export const SITE = {
   googleAnalyticsId: 'G-HGJBD8MB3Q' as string | null,
 };
 
+/** Our social pages, linked from the header, footer, home page and Contact page. */
+export const SOCIAL_LINKS = [
+  {
+    icon: 'instagram',
+    name: 'Instagram',
+    handle: '@the.notebynote.project',
+    href: 'https://www.instagram.com/the.notebynote.project/',
+  },
+  {
+    icon: 'linkedin',
+    name: 'LinkedIn',
+    handle: 'Note by Note',
+    href: 'https://www.linkedin.com/company/note-by-notee',
+  },
+] as const;
+
 /**
  * Direct links to each application, used by every "Apply…" / "Volunteer…"
  * button. These are the starter forms' slugs (`npm run seed:forms`). A form's
@@ -91,7 +107,7 @@ export const POLICIES = [
 export const POLICIES_UPDATED: Record<PolicyKey, string> = {
   conduct: '2026-10-29',
   terms: '2026-10-29',
-  privacy: '2026-12-14',
+  privacy: '2026-12-29',
   consent: '2026-10-29',
 };
 

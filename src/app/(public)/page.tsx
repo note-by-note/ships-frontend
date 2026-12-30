@@ -13,12 +13,16 @@ import {
   Polaroid,
   Section,
   SectionIntro,
+  SocialButtons,
   StickyNote,
   type IconName,
 } from '@/components/public/marketing';
 import { Suspense } from 'react';
 import { SignedInHome } from '@/components/account/signed-in-home';
+import { YouTubeVideo } from '@/components/public/youtube-video';
+import { homeVideo } from '@/lib/home-video';
 import { APPLY_LINKS } from '@/lib/site';
+import type { HomeVideo } from '@/lib/types';
 import { InstrumentArt } from '@/components/public/instrument-art';
 
 // Layout follows "note-by-note-homepage-desktop" in the Figma file. Copy is
@@ -96,7 +100,11 @@ const PATHWAYS = [
   { href: '/contact', label: 'Other questions', tone: 'bg-white' },
 ];
 
-export default function HomePage() {
+/** How often, in seconds, the page checks for a new video. */
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const video = await homeVideo();
   return (
     <div className="bg-cream text-navy">
       {/* useSearchParams needs a Suspense boundary to keep the page static. */}
@@ -123,7 +131,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <HeroArt />
+          {video ? <HeroVideo video={video} /> : <HeroArt />}
         </Container>
       </section>
 
@@ -297,6 +305,8 @@ export default function HomePage() {
               <Icon name="mail" className="size-5 shrink-0" />
               <ContactEmail />
             </p>
+            <p className="mt-2 font-semibold">Follow Note by Note</p>
+            <SocialButtons />
           </div>
           <nav aria-label="Quick pathways" className="flex flex-col gap-3">
             <h3 className="font-display text-lg font-bold">Quick pathways</h3>
@@ -313,6 +323,33 @@ export default function HomePage() {
           </nav>
         </Container>
       </Section>
+    </div>
+  );
+}
+
+/** The video an admin picked, in a sky frame like the drawings. */
+function HeroVideo({ video }: { video: HomeVideo }) {
+  return (
+    <div className="relative mx-auto w-full max-w-[290px]">
+      <YouTubeVideo id={video.youtubeId} title={video.title} />
+      {video.instagramUrl ? (
+        <a
+          href={video.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline decoration-2 underline-offset-4"
+        >
+          <Icon name="instagram" className="size-4" />
+          Watch on Instagram
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : null}
+      {/* Beside the video, never over it: YouTube doesn't allow that. */}
+      <StickyNote className="absolute bottom-40 left-full ml-4 hidden xl:block">
+        You can do this!
+        <br />
+        Keep playing ♪
+      </StickyNote>
     </div>
   );
 }
